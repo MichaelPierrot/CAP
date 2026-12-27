@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 2026-12-27 · CAP 0.3.1 · Ouverture du site
+
+**Origine** — Essai web 1, b80db32. **Responsable** — MichaelPierrot, avec assistance de Codex.
+
+- Reprise du lettrage Palier et de la phrase « L’avenir a une *mémoire.* » sur fond blanc pour l’accueil et la vidéo. Le signe Seuil accompagne Palier sur la page de retour. L’illustration tirée d’un échange fictif quitte la présentation.
+- Capture de l’ouverture dans le bandeau du dépôt. Actualisation des exemples du guide de démarrage et du modèle de retour GitHub. Ajout de tests de conformité. Comparaison WebKit de l’ouverture sur sept formats. Le contenu de l’essai, les liens d’invitation, le formulaire, le lecteur et la licence restent inchangés.
+
 ## 2026-12-27 · CAP 0.3.1 · Essai web 1
 
 **Origine** — Édition publique 8d0c765. **Responsable** — MichaelPierrot, avec assistance de Codex.

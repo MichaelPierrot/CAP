@@ -12,7 +12,7 @@ body:
     attributes:
       label: Quel a été le résultat de l’essai ?
       description: Indiquer simplement ce qui a fonctionné ou ce qui a gêné.
-      placeholder: La recherche « phare » a retrouvé les échanges attendus. Le bouton de retour m’a manqué au premier passage.
+      placeholder: La recherche « soleil » a retrouvé les deux échanges attendus. Le bouton de retour m’a manqué au premier passage.
     validations:
       required: true
   - type: dropdown

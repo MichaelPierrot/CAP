@@ -22,7 +22,8 @@ for(const f of ['index','retour','essai']){
             exiger.ok(['github.com','docs.github.com','docs.google.com','policies.google.com'].includes(new URL(chemin).hostname))
         }else if(chemin.startsWith('#'))exiger.ok(s.includes('id="'+chemin.slice(1)+'"'))
         else {
-            const [fichier,ancre]=chemin.split('#')
+            const [local,ancre]=chemin.split('#')
+            const fichier=local.replace(/\?v=2$/,'')
             exiger.ok(!fichier.includes('..') && existe('docs/'+fichier),chemin)
             if(ancre)exiger.ok(texte('docs/'+fichier).includes('id="'+ancre+'"'))
         }
@@ -39,4 +40,20 @@ for(const f of ['LibreBaskerville-normal.woff2','LibreBaskerville-italic.woff2',
     exiger.deepEqual(lire('docs/polices/'+f),lire('ui/polices/'+f))
 }
 for(const f of ['CAP-Palier.svg','CAP-Seuil.svg'])exiger.deepEqual(lire('docs/'+f),lire('ui/signes/'+f))
+// Le dessin du lettrage et la composition viennent de l’ouverture du lecteur.
+const accueil=texte('docs/index.html')
+const retour=texte('docs/retour.html')
+const css=texte('ui/style.css')
+const ouverture=css.slice(css.indexOf('.opening{'),css.indexOf('.skin:has(#espace')).trim()
+const palier=texte('ui/signes/CAP-Palier.svg').trim()
+const marque=texte('ui/index.html').match(/<span class="brand">[{]{2}CAP-Palier[}]{2}<\/span><span class="statement"[^>]*>.*?<\/span>/)[0]
+exiger.ok(ouverture.length>800 && texte('docs/cap.css').includes(ouverture))
+exiger.ok(accueil.includes(marque.replace('{{CAP-Palier}}',()=>palier)))
+exiger.match(accueil,/<a class="enter" href="essai.html"/)
+exiger.match(retour,/class="lockup"[^>]*><img class="emblem" src="CAP-Seuil.svg"[^>]*><img class="brand" src="CAP-Palier.svg"/)
+for(const page of [accueil,retour,texte('docs/cap.css')])exiger.doesNotMatch(page,/phare\.svg/i)
+const bandeau='demo/Ouverture-CAP.png'
+exiger.ok(texte('README.md').includes('src="'+bandeau+'" width="460" alt="CAP · L’avenir a une mémoire."'))
+exiger.deepEqual(Array.from(lire(bandeau).subarray(0,8)),[137,80,78,71,13,10,26,10])
+for(const f of ['README.md','.github/ISSUE_TEMPLATE/retour.yml'])exiger.doesNotMatch(texte(f),/phare/i)
 console.log('OK · assemblage, liens, licence des polices, identité, confidentialité, empreinte du script')

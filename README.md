@@ -1,7 +1,5 @@
 <div align="center">
-  <img src="ui/signes/CAP-Seuil.svg" width="72" alt="Signe Seuil">
-  <h1>CAP</h1>
-  <p><em>L’avenir a une mémoire.</em></p>
+  <a href="https://michaelpierrot.github.io/CAP/"><img src="demo/Ouverture-CAP.png" width="460" alt="CAP · L’avenir a une mémoire."></a>
   <p><a href="https://michaelpierrot.github.io/CAP/"><strong>Essayer CAP en ligne</strong></a>　·　<a href="https://michaelpierrot.github.io/CAP/#film">Voir la vidéo de 37 secondes</a>　·　<a href="https://michaelpierrot.github.io/CAP/retour.html">Répondre sans compte</a></p>
   <p><a href="https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/Essayer-CAP.html"><strong>Télécharger la démonstration</strong></a>　·　<a href="https://github.com/MichaelPierrot/CAP/issues/new?template=retour.yml"><strong>Donner un retour</strong></a></p>
 </div>
@@ -12,7 +10,7 @@ CAP est un lecteur local de conversations. Retrouver un passage à partir de que
 
 [Ouvrir le site de CAP](https://michaelpierrot.github.io/CAP/) puis choisir **Essayer CAP**. La simulation s’ouvre sur les neuf domaines. Elle fonctionne gratuitement, sans inscription et sans document personnel. Un seul bref retour est obligatoire après le premier essai effectif, conformément à la [licence](LICENSE.md). Un échec est aussi utile à signaler qu’une réussite.
 
-**Une mission de deux minutes** — Dans une ancienne discussion sur un dessin en bord de mer, quel matériel était conseillé pour dessiner les reflets ? En cas de difficulté, indiquer simplement où la recherche s’est arrêtée.
+**Une mission de deux minutes** — Un échange évoquait la reliure d’un carnet. Quelle matière était conseillée pour la couverture ? En cas de difficulté, indiquer simplement où la recherche s’est arrêtée.
 
 [Répondre en privé sans compte](https://michaelpierrot.github.io/CAP/retour.html) par Google Forms ou répondre à l’invitation pour transmission au projet, sans nom ni donnée personnelle. L’autre possibilité est le formulaire public de GitHub. Pas de télémétrie de CAP. [GitHub Pages](https://docs.github.com/fr/pages/getting-started-with-github-pages/what-is-github-pages) enregistre les adresses IP pour la sécurité de son hébergement. Le site ne charge pas de formulaire externe en arrière-plan.
 
@@ -20,8 +18,8 @@ CAP est un lecteur local de conversations. Retrouver un passage à partir de que
 
 1. **Avant de commencer**, lire la [licence CAP 1.0](LICENSE.md). L’essai est gratuit. Un bref retour est obligatoire après le premier essai effectif. La simple lecture du dépôt ou le téléchargement seul n’engage à aucun retour.
 2. [Télécharger Essayer-CAP.html](https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/Essayer-CAP.html) et ouvrir le fichier dans un navigateur récent. Aucune installation ni connexion de compte n’est nécessaire pour essayer la démo. Si le navigateur affiche du texte, utiliser le bouton de téléchargement du [fichier sur GitHub](demo/Essayer-CAP.html).
-3. Cliquer sur **CAP**, puis sur **Échanges**. Choisir **Mer** et ouvrir **Un phare dans la brume**. Essayer aussi la recherche avec le mot **phare**. Trois conversations apparaissent. La première contient une variante et une pièce de démonstration.
-4. [Envoyer un retour](https://github.com/MichaelPierrot/CAP/issues/new?template=retour.yml). **Une phrase suffit**, y compris si tout a fonctionné. Par exemple, « J’ai retrouvé le phare, mais j’ai hésité avant de changer de branche. » Le formulaire GitHub demande une connexion et les réponses sont publiques. Un pseudonyme suffit. Ne communiquer aucune donnée personnelle.
+3. Cliquer sur **CAP**, puis sur **Échanges**. Lancer la recherche avec le mot **soleil**. Deux conversations apparaissent. Ouvrir **Un coin pour les pollinisateurs** pour relire le conseil dans son contexte.
+4. [Envoyer un retour](https://github.com/MichaelPierrot/CAP/issues/new?template=retour.yml). **Une phrase suffit**, y compris si tout a fonctionné. Par exemple, « J’ai retrouvé le conseil sur les fleurs. J’ai hésité avant de revenir aux résultats. » Le formulaire GitHub demande une connexion et les réponses sont publiques. Un pseudonyme suffit. Ne communiquer aucune donnée personnelle.
 
 La démonstration intègre **12 conversations entièrement fictives dans 9 domaines**. Elle utilise l’interface de CAP avec un moteur de recherche simplifié en mémoire. Aucun fichier personnel n’est lu et aucun retour n’est envoyé automatiquement. Seuls les liens activés volontairement ouvrent GitHub. Les performances et garanties du moteur Rust ne se déduisent pas de cette simulation.
 
