@@ -1,0 +1,42 @@
+import {readFileSync as lire,existsSync as existe} from 'node:fs'
+import {strict as exiger} from 'node:assert'
+import {createHash} from 'node:crypto'
+import {execFileSync} from 'node:child_process'
+import {mkdtempSync} from 'node:fs'
+const texte=p=>lire(p,'utf8')
+const dossier=mkdtempSync('target/verification-site-')
+execFileSync(process.execPath,['demo/web.mjs',dossier+'/essai.html'])
+exiger.deepEqual(lire(dossier+'/essai.html'),lire('docs/essai.html'))
+for(const f of ['index','retour','essai']){
+    const s=texte('docs/'+f+'.html')
+    exiger.match(s,/content="no-referrer"/)
+    exiger.match(s,/default-src 'none'/)
+    exiger.match(s,/form-action 'none'/)
+    const brouillon='<form id="brouillon" hidden autocomplete="off">'
+    if(f==='essai')exiger.ok(s.includes(brouillon))
+    exiger.doesNotMatch(f==='essai'?s.replace(brouillon,''):s,/<form\b|<iframe\b|\/edit\b|responseDestination|sendBeacon|localStorage|indexedDB|XMLHttpRequest|fetch\(/i)
+    if(f!=='essai')exiger.doesNotMatch(s,/<script\b/i)
+    for(const [,attr,chemin] of s.matchAll(/\b(href|src|poster)="([^"]+)"/g)){
+        if(chemin.startsWith('https://')){
+            exiger.equal(attr,'href')
+            exiger.ok(['github.com','docs.github.com','docs.google.com','policies.google.com'].includes(new URL(chemin).hostname))
+        }else if(chemin.startsWith('#'))exiger.ok(s.includes('id="'+chemin.slice(1)+'"'))
+        else {
+            const [fichier,ancre]=chemin.split('#')
+            exiger.ok(!fichier.includes('..') && existe('docs/'+fichier),chemin)
+            if(ancre)exiger.ok(texte('docs/'+fichier).includes('id="'+ancre+'"'))
+        }
+    }
+}
+const essai=texte('docs/essai.html')
+const code=essai.match(/<script type="module">([\s\S]*?)<\/script>/)[1]
+const somme=createHash('sha256').update(code.replace(/\r\n?/g,'\n')).digest('base64')
+exiger.ok(essai.includes("script-src 'sha256-"+somme+"'"))
+exiger.match(essai,/href="retour.html" target="_blank" rel="noopener noreferrer"/)
+exiger.match(texte('docs/index.html'),/preload="none"/)
+exiger.match(texte('docs/retour.html'),/https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform"/)
+for(const f of ['LibreBaskerville-normal.woff2','LibreBaskerville-italic.woff2','SourceSans3-normal.woff2','librebaskerville-OFL.txt','sourcesans3-OFL.txt']){
+    exiger.deepEqual(lire('docs/polices/'+f),lire('ui/polices/'+f))
+}
+for(const f of ['CAP-Palier.svg','CAP-Seuil.svg'])exiger.deepEqual(lire('docs/'+f),lire('ui/signes/'+f))
+console.log('OK · assemblage, liens, licence des polices, identité, confidentialité, empreinte du script')

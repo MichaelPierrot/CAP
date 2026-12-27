@@ -1,0 +1,28 @@
+<svg viewBox="0 0 560 415" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+<title>Un phare dans la brume</title>
+<defs>
+<pattern id="hachures" width="4" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><path d="M1 0v6" stroke-width="1.2"/></pattern>
+<pattern id="roche" width="6" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><path d="M1 0v5M3 0v5" stroke-width=".8"/></pattern>
+</defs>
+<circle cx="206" cy="142" r="92" stroke="#999" stroke-width=".9"/>
+<path d="M30 203h99m-83-8h50m19 0h41m-90-8h33m-16-9h39m25 25h23m-40 9h52m-86 7h111m-48 8h74m153-54h106m-25-7h57m-3 15h-67m-20 0h-24m100 7h44m-108 0h53" stroke="#999" stroke-width=".8"/>
+<path d="M71 244h123m-84-5h119m-34 5h163m-339 9h122m289-9h92m-75-5h53m-30 14h80M10 262h538m-510 5h135m-84 6h187m178-5h61m-34 7h50"/>
+<path d="M79 118q12-2 17 6 8-11 20-10-12 3-20 14-6-8-17-10M132 100q7-2 13 3 6-7 13-7-8 4-13 10-6-5-13-6M408 89q12-5 20 2 5-10 19-12-10 4-18 17-11-8-21-7" fill="#111" stroke="none"/>
+<path d="M29 278l28-6 28 1 36-9 44-1 35-12 30-1 44-17 52 5 38 14 54 4 25 15 33 8 18 10H38Z" fill="#fff"/>
+<path d="M183 278l36-23 56-23 63 8 34 15 44 2 32 18 37 10 5 4H110Z" fill="url(#roche)"/>
+<path d="M261 243l12-137h41l13 138Z" fill="white" stroke-width="2"/>
+<path d="M297 109l3 132h25l-12-132Z" fill="url(#hachures)" stroke="none"/>
+<path d="M310 106l3 79-46 5-1 11 49-6 5 48h7l-13-137ZM270 133l46-4 3 23-51 4Z" fill="#111"/>
+<path d="M268 105h52l-7 10h-39ZM274 87h39V72l-20-10-19 10Z" fill="#111"/>
+<path d="M271 71h45m-22-9V49m-2 6h4m-22 34h40v15h-40z"/>
+<path d="M279 87V73h28v14Z" fill="white"/><path d="M285 74v12m14-12v12m-5-11v10m-29 19V90h57v14m-51-14v13m12-13v13m24-13v13m9-13v13m-21-13v13"/>
+<path d="M266 105h56m-36 17v6m-2 44v8m-1 33v10" stroke-width="3"/>
+<path d="M276 79L64 58m212 26L37 112" stroke="#888" stroke-width=".7"/>
+<path d="M206 260v-37l18-14h44l19 15v23Z" fill="white"/>
+<path d="M224 209l16 16h48l-19-16Zm16 16v30l46-8v-22Z" fill="url(#hachures)"/>
+<path d="M206 224l17-16 17 16h48l-17-16h-48m-6 49v-23h9v20m28-21h7v8h-7zm15-2h6v8h-6Z" fill="#111"/>
+<path d="M31 288l47-7 30-9 27 1 39-10 28 1 39-14 40-5 25-8 38 5 31 16 24 6 27-1 49 17 30 9Z" fill="#111"/>
+<path d="M76 287l65-8 36-10-13 8 30-6m-14 7 28-6 26-11 45-9-24 10-18 1m30 7 40-24 32 2m-43 8 18-7m8 24 30-15 17 5m-45 5 10-4m24 10 14-5 31 3m-278 13 18-3m236-3 29-3 32 5" stroke="white"/>
+<path d="M6 289h548M32 296h102m32 0h210m64 0h81M13 305h64m30 0h148m85 0h67m15 0h122M45 314h94m115 0h53m59 0h93m23 0h27M4 324h22m32 0h133m12 0h22m103 0h114m63 0h41M24 335h78m28 0h56m45 0h85m144 0h61M61 346h75m29 0h33m84 0h93m28 0h68M33 357h16m36 0h88m69 0h39m107 0h50M118 368h94m78 0h37m20 0h48m-258 11h29m44 0h65m-91 11h50"/>
+<path d="M85 300h44m38 0h96m18 0h65m-193 10h55m12 0h76m38 0h38m-282 9h60m9 0h49m75 0h52m-187 10h38m35 0h43m-108 11h28m54 0h17m31 0h55m-185 11h29m77 0h34m-39 11h22m50-33h23m-66-34h50" stroke-width="2.6"/>
+</svg>

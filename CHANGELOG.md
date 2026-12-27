@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 2026-12-27 · CAP 0.3.1 · Essai web 1
+
+**Origine** — Édition publique 8d0c765. **Responsable** — MichaelPierrot, avec assistance de Codex.
+
+- Ajout des pages de présentation et de retour, de la démonstration web, de l’illustration du phare et d’un film sous-titré de 37 secondes. Accès direct aux neuf domaines. Les douze conversations sont fictives.
+- Ajout des possibilités de retour sans compte par formulaire externe ou par réponse privée à une invitation. Aucun envoi automatique. Le formulaire GitHub reste public et la licence CAP 1.0 reste inchangée.
+- Ajout du générateur web, du contrôle du site et de la documentation. Contrôles de l’interface, de la reproduction et de la navigation WebKit sur cinq largeurs. Aucun changement de la démonstration téléchargeable, du cœur ou de l’interface native.
+
 ## 2026-12-27 · CAP 0.3.1 · Copie de démonstration 1
 
 **Origine** — CAP 0.3.1 b19. **Responsable de la préparation** — MichaelPierrot, avec assistance de Codex.

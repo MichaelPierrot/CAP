@@ -2,12 +2,21 @@
   <img src="ui/signes/CAP-Seuil.svg" width="72" alt="Signe Seuil">
   <h1>CAP</h1>
   <p><em>L’avenir a une mémoire.</em></p>
+  <p><a href="https://michaelpierrot.github.io/CAP/"><strong>Essayer CAP en ligne</strong></a>　·　<a href="https://michaelpierrot.github.io/CAP/#film">Voir la vidéo de 37 secondes</a>　·　<a href="https://michaelpierrot.github.io/CAP/retour.html">Répondre sans compte</a></p>
   <p><a href="https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/Essayer-CAP.html"><strong>Télécharger la démonstration</strong></a>　·　<a href="https://github.com/MichaelPierrot/CAP/issues/new?template=retour.yml"><strong>Donner un retour</strong></a></p>
 </div>
 
 CAP est un lecteur local de conversations. Retrouver un passage à partir de quelques mots, comparer deux réponses et revenir à la question d’origine se fait dans le même écran.
 
 ## Essayer en deux minutes
+
+[Ouvrir le site de CAP](https://michaelpierrot.github.io/CAP/) puis choisir **Essayer CAP**. La simulation s’ouvre sur les neuf domaines. Elle fonctionne gratuitement, sans inscription et sans document personnel. Un seul bref retour est obligatoire après le premier essai effectif, conformément à la [licence](LICENSE.md). Un échec est aussi utile à signaler qu’une réussite.
+
+**Une mission de deux minutes** — Dans une ancienne discussion sur un dessin en bord de mer, quel matériel était conseillé pour dessiner les reflets ? En cas de difficulté, indiquer simplement où la recherche s’est arrêtée.
+
+[Répondre en privé sans compte](https://michaelpierrot.github.io/CAP/retour.html) par Google Forms ou répondre à l’invitation pour transmission au projet, sans nom ni donnée personnelle. L’autre possibilité est le formulaire public de GitHub. Pas de télémétrie de CAP. [GitHub Pages](https://docs.github.com/fr/pages/getting-started-with-github-pages/what-is-github-pages) enregistre les adresses IP pour la sécurité de son hébergement. Le site ne charge pas de formulaire externe en arrière-plan.
+
+### Variante hors ligne et parcours guidé
 
 1. **Avant de commencer**, lire la [licence CAP 1.0](LICENSE.md). L’essai est gratuit. Un bref retour est obligatoire après le premier essai effectif. La simple lecture du dépôt ou le téléchargement seul n’engage à aucun retour.
 2. [Télécharger Essayer-CAP.html](https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/Essayer-CAP.html) et ouvrir le fichier dans un navigateur récent. Aucune installation ni connexion de compte n’est nécessaire pour essayer la démo. Si le navigateur affiche du texte, utiliser le bouton de téléchargement du [fichier sur GitHub](demo/Essayer-CAP.html).
@@ -55,7 +64,13 @@ Sur un Mac de développement, `node bureau/assembler.mjs` produit le lecteur aut
 
 La consultation du Dock est une construction spécifique de la b19. Le script général Mac et les outils de secours restent à la construction 18. Aucun de ces outils ne doit viser un dossier d’exploitation pour les essais.
 
+### Reproduire le site
+
+Les fichiers statiques de [docs](docs/) sont la source du site GitHub Pages. Après les tests de l’interface, lancer `node tests/site.mjs` pour reconstruire une copie temporaire de la simulation web et contrôler sa conformité, les liens locaux, les polices et les restrictions de chargement. Le générateur [demo/web.mjs](demo/web.mjs) adapte le bandeau de la copie autonome, ouvre les échanges et recalcule l’empreinte du script. Le film est un montage muet de vues WebKit sur des données fictives. Son déroulé est aussi disponible en texte.
+
 ### Reproduire la page d’essai
+
+Pour la copie autonome inchangée, utiliser l’édition [8d0c765](https://github.com/MichaelPierrot/CAP/tree/8d0c765085cd65c1a75cc8df24f7a656eabdc867), car son assemblage inclut le journal des modifications de cette édition.
 
 Après `npm test`, exécuter `node demo/construire.mjs target/Essayer-CAP.html` dans le même dossier. La destination doit être neuve. Le fichier livré peut être comparé à la page reconstruite avec `cmp demo/Essayer-CAP.html target/Essayer-CAP.html`. Le moteur de simulation est dans [demo/simulation.js](demo/simulation.js).
 
