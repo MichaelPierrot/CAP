@@ -1,0 +1,12 @@
+{
+  "name": "cap-bureau",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "tsc --project tsconfig.json && node tests/interface.cjs"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2"
+  }
+}

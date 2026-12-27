@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><title>Essais de navigation · Cap</title>
+<style>iframe{border:0;transform-origin:top left;transform:scale(.4)}</style>
+<p>Essais en cours…</p><pre></pre><iframe title="Cap"></iframe>
+<script>
+'use strict'
+// Le banc prépare l'hôte simulé. Le script compilé et sa politique de sécurité restent inchangés.
+const page=/*DOCUMENT*/'', cadre=document.querySelector('iframe'), journal=document.querySelector('pre')
+const erreurs=[],trames=[]
+let n=0,largeur,mode,scenario=0,terminerTest
+function hote(){
+    window.capConfiguration=parent.echanges()?{archive:true,seule:true,echanges:true}:parent.isole()?{archive:true,seule:true,bibliotheque:true,dernier:null,
+        libelles:[['11111111-2222-4333-8444-555555555555','REF-01','Atlas']]}:{archive:false,dernier:'demo:1'}
+    window.ipc={postMessage:s=>parent.repondre(window,JSON.parse(s))}
+}
+function echanges(){return scenario===4}
+function isole(){return scenario===3}
+function repondre(w,{id,args}){
+    trames.push(args)
+    if(echanges()){
+        test(args[0]==='echanges','isolation des échanges')
+        if(args[1]==='ouvrir'){
+            test(args[2]==='a'&&args[3]==='c'&&args.length===6,'pièce rattachée')
+            if(args[4]==='4')return w.capRetour(id,true,JSON.stringify({mime:'audio/wav',contenu:'UklGRuQSAABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YcASAAAA'+'A'.repeat(6399)+'='}))
+            if(args[4]==='2')return w.capRetour(id,false,null)
+            if(args[4]==='1')return w.capRetour(id,true,JSON.stringify({mime:'image/png',contenu:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='}))
+            return w.capRetour(id,true,JSON.stringify({texte:'Écume <img src=x>'}))
+        }
+        const f={id:'a',titre:'Phare',date:3456,domaine:'Mer',cibles:[],partiel:true,extrait:''}
+        const node=(source,parent,texte,actif=true)=>({uid:source,source,parent,parties:[texte],pieces:[],date:34,actif,role:'assistant'})
+        const rep=args[1]==='domaines'?[['Mer',1],['Aube',1]]:
+           args[1]==='liste'?{total:1,fils:[args[3]?{...f,cibles:['c'],extrait:'cœur'}:f]}:
+           {...f,source:'fictif',origine:'copie',courant:'b',noeuds:[node('a',null,'Question'),
+                node('b','a','La côte'),{...node('c','a','Mon cœur <img src=x>',false),position:4,longueur:4,
+                    pieces:['Fiche.txt','Carte.pdf','Perdue.txt','Absente','Audio'],
+                    acces:[{position:0,genre:'texte',pages:0},{position:1,genre:'pdf',pages:2},{position:2,genre:'texte',pages:0},{position:4,genre:'audio',pages:0}]}]}
+        return w.capRetour(id,true,JSON.stringify(rep))
+    }
+    if(isole()){
+        test(args[0]==='bibliotheque','aucun autre canal')
+        const f={id:'11111111-2222-4333-8444-555555555555',revision:1,titre:'REF-01'}
+        const long='Un titre de projet volontairement très long pour éprouver le menu de consultation'
+        const fiches=[f,...Array.from({length:14},(_,i)=>({...f,id:'22222222-2222-4333-8444-5555555555'+String(i).padStart(2,'0'),titre:i===13?long:'Dossier '+i}))]
+        const resultat=args[1]==='fiche'?{...f,texte:'Repère de lecture · océan '+ 'w'.repeat(120)}:
+            {fiches:args[1]==='liste'?fiches:[f],tronque:false}
+        return w.capRetour(id,true,JSON.stringify({generation:1,resultat}))
+    }
+    const objet={protocole:1,continuite:true,etat:'consultation',revision:3,generation:1,contact:null,
+        dossier:{mission:'demo',titre:'Dossier témoin',objet:'Que montre la dernière observation ?',version:'v1',
+            synthese:'État des observations.',acquis:'Les résultats sont consultables.',suite:'Consulter les sources.',
+            profil:[{m:1,p:21.5},{m:10.5,p:7.8},{m:19.4,p:0.3},{m:29.9,p:-4.9}]},
+        rapport:'# Dossier témoin · Que montre la dernière observation ?\n\n| Niveau | Mesure |\n| --- | --- |\n| 1 | +21,5 % |',
+        sources:[{ref:'S1',titre:'Source témoin',url:'https://example.org/',texte:'Échantillon'}],
+        journal:[{action:'Lecture',canal:'local',commande:'R1'}],recu:{obtenue:1,effet:'2026-12-26T14:00:00Z',sha256:'a'.repeat(64)},
+        operations:{observations:29,lignes:Array.from({length:29},(_,i)=>({id:{mission:'Étude '+(i+1),generation:1,operation:'OP'+i,tentative:'T',destination:'ici'},etat:i%4?'rattache':'incertain'}))},
+        suivi:'inconnu'}
+    if(scenario===1&&args[1]==='lire')return w.capRetour(id,true,JSON.stringify({protocole:1,vueIndisponible:true}))
+    if(scenario===2&&args[1]==='choisir')return w.capRetour(id,true,'Exemple.cap')
+    if(scenario===2&&args[1]==='tester'){
+        terminerTest=()=>w.capRetour(id,true,JSON.stringify({sha256:args[2],architecture:'aarch64',destinationLibre:true,
+            bilan:{effet:'rattache',relance:false,restauration:true,revision:3}}))
+        return
+    }
+    if(scenario&&args[1]==='arreter'){
+        test(JSON.stringify(args)==='["v1","arreter","demo","1"]','cible')
+        return w.capRetour(id,true,JSON.stringify({protocole:1,vueIndisponible:true,arret:{transmis:true,interdit:true,controle:false}}))
+    }
+    if(args[0]==='accueil')return w.capRetour(id,true,null)
+    if(args[1]==='lire')return w.capRetour(id,true,JSON.stringify(objet))
+    erreurs.push('Commande inattendue '+args[1]);w.capRetour(id,false,null)
+}
+function test(ok,nom){n++;if(!ok)erreurs.push(largeur+' / '+mode+' · '+nom)}
+async function parcours(){
+ const d=cadre.contentDocument,w=cadre.contentWindow
+ const q=s=>d.querySelector(s),tous=s=>[...d.querySelectorAll(s)],vue=x=>!!x.getClientRects().length,rect=x=>x.getBoundingClientRect()
+ const clic=s=>{const x=q(s);if(!x||!vue(x)||x.disabled)throw Error('Indisponible '+s);x.click()}
+ const cle=key=>d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}))
+ const saisir=(s,v,ev='input')=>{q(s).value=v;q(s).dispatchEvent(new w.Event(ev,{bubbles:true}))}
+ async function attendre(condition){
+    for(let i=0;i<60;i++){
+       if(condition())return
+       await new Promise(resolve=>setTimeout(resolve,10))
+    }
+    throw Error('Condition non satisfaite '+condition.toString())
+ }
+ const fermer=()=>!vue(q('#dropdown'))&&!q('[aria-controls=dropdown]')&&q('#marge').getAttribute('aria-expanded')==='false'
+ const finir=()=>{for(const a of d.getAnimations())if(a.effect.getTiming().iterations===1)a.finish()}
+ function mesure(nom){
+    const selecteurs='#messages,#urgence,#screen, .top, .menuLabel,.listTitle,.row, .mtitle, .home, .readbar,.readpane, .reading,.profile, .panelHead,.panelBody,#dropdown, .field,form,table, .tabs'
+    const mauvais=tous(selecteurs).filter(e=>vue(e)&&e.scrollWidth>e.clientWidth+2)
+    test(!mauvais.length,nom+' largeur '+mauvais.slice(0,3).map(e=>(e.id||e.className)+' '+e.scrollWidth+'/'+e.clientWidth))
+    const b=tous('.top button, .readbar button').filter(vue).map(rect)
+    test(b.every((r,i)=>b.slice(i+1).every(o=>r.left>=o.right-1||r.right<=o.left+1||r.top>=o.bottom-1||r.bottom<=o.top+1)),nom+' chevauchement')
+    if(vue(q('#dropdown'))&&!q('#dropdown.inline')){
+      const r=rect(q('#dropdown')),a=rect(q('[aria-controls=dropdown]'))
+      test(r.left>=-1&&r.right<=w.innerWidth+1&&r.top>=a.bottom-1&&r.bottom<=w.innerHeight+1,nom+' ancrage '+[r.left,r.right,r.top,r.bottom,a.bottom])
+    }
+ }
+ w.addEventListener('error',e=>erreurs.push([scenario,largeur,mode,n,e.message,e.lineno,e.colno].join(' ')))
+ await d.fonts.ready
+ test(q('#ouverture').innerText.trim()==='L’avenir a une mémoire.'&&!vue(q('#espace')),'ouverture')
+ test(!q('dialog,aside,.backdrop')&&w.getComputedStyle(d.body).backgroundColor==='rgb(255, 255, 255)','blanc')
+ if(echanges()){
+    for(largeur of [1090,350]){
+      cadre.width=largeur;cadre.height=largeur===350?440:790
+      await attendre(()=>w.innerWidth===largeur)
+      clic('#entrer')
+      test(!q('#couverture .brand').getAnimations().length,'aucun logo animé au-dessus du sommaire')
+      finir()
+      test(fermer()&&tous('.row').length===1&&q('.mtitle').textContent==='Échanges','sommaire des échanges')
+      clic('#menu');clic('#infoLocale');test(vue(q('#bibliotheque'))&&q('#intitule').textContent==='Archives','archives distinctes')
+      cle('Escape');clic('.row')
+      await attendre(()=>tous('.row').length===2)
+      tous('.row').find(e=>e.textContent==='Mer').click()
+      await attendre(()=>q('.datation'))
+      test(q('.datation').textContent.includes('Partiel'),'couverture partielle')
+      clic('.row');await attendre(()=>q('.messageFil'));mesure('lecture échanges')
+      test(!q('details[open]')&&q('.fils').textContent.includes('La côte'),'branche courante')
+      clic('#chercher');saisir('#filtre','océan');saisir('#filtre','coeur')
+      await attendre(()=>q('.msub'));clic('.row')
+      await attendre(()=>q('mark'));mesure('variante')
+      test(q('mark').textContent==='cœur'&&q('.chemin select').selectedIndex===1&&!q('.fils img'),'variante fidèle inerte')
+      test(q('.fils details input').value.endsWith('/c/fictif'),'lien de provenance')
+      test(tous('.piece').length===4&&q('.fils').textContent.includes('Pièce référencée · Absente'),'référence absente non cliquable')
+      clic('.piece');await attendre(()=>q('.apercu pre'))
+      test(!q('.apercu img')&&q('.apercu pre').textContent==='Écume <img src=x>','texte inerte')
+      cle('Escape');test(!q('.apercu pre')&&!!q('mark'),'retour exact')
+      tous('.piece')[1].click();await attendre(()=>q('.apercu img')?.naturalWidth===1)
+      test(q('.apercu select').selectedIndex===0,'première page PDF')
+      tous('.apercu button').find(b=>b.textContent==='Suivante').click()
+      await attendre(()=>q('.apercu img')?.naturalWidth===1&&q('.apercu select').selectedIndex===1)
+      test(trames.at(-1)[5]==='1','deuxième page PDF')
+      tous('.piece')[2].click();await attendre(()=>q('.apercu [role=status]')?.textContent.includes('indisponible'))
+      test(!q('.apercu img')&&!!q('mark'),'refus sans contenu périmé')
+      tous('.piece')[3].click()
+      await attendre(()=>q('.apercu audio'))
+      const son=q('.apercu audio')
+      test(son.controls&&son.paused&&!son.autoplay,'pas de démarrage automatique')
+      await attendre(()=>son.readyState>=1&&q('.apercu [role=status]').textContent.includes('même message'))
+      test(son.paused,'en pause après chargement')
+      test(Math.abs(son.duration-.1)<.01,'durée audio décodée')
+      son.muted=true
+      await son.play()
+      await attendre(()=>son.ended)
+      test(son.currentTime>0,'lecture silencieuse jusqu’à la fin')
+      await son.play()
+      cle('Escape')
+      test(!son.isConnected&&!son.hasAttribute('src')&&son.paused&&!!q('mark'),'fermeture du son')
+      cle('Escape');await attendre(()=>q('.msub'))
+      clic('#finRecherche');await attendre(()=>q('.row'))
+      clic('.chemin button');await attendre(()=>tous('.row').length===2)
+      test(q('.row').textContent==='Mer'&&q('.row.recent')&&w.getComputedStyle(q('.recent .mtitle')).fontStyle==='italic','dernier domaine')
+      clic('#couverture');finir()
+    }
+    test(!w.performance.getEntriesByType('resource').some(e=>/^https?:/.test(e.name)),'échanges hors ligne')
+    return
+ }
+ if(isole()){
+    largeur=1090;cadre.width=largeur;cadre.height=790
+    await attendre(()=>w.innerWidth===largeur&&tous('.row').length===15)
+    clic('#entrer');finir()
+    await attendre(()=>!vue(q('#pied')))
+    const lignes=tous('.row').map(rect)
+    test(lignes[0].left===lignes[7].left&&lignes[7].top>lignes[0].top&&lignes[8].left>lignes[0].left&&lignes[8].top===lignes[0].top,'lecture verticale en deux colonnes')
+    test(q('#nombre').textContent==='15 dossiers'&&q('.mtitle').textContent==='Atlas'&&!q('.recent,.number')&&!vue(q('#filtreEtat')),'sommaire épuré')
+    test(fermer()&&vue(q('#couvertureLocale')),'portée visible')
+    clic('#menu');clic('#infoLocale')
+    test(vue(q('#controleLocal'))&&q('#controleLocal').textContent.includes('Couverture non vérifiée'),'contrôle local')
+    cle('Escape');test(fermer(),'fermeture de la bibliothèque')
+    largeur=350;cadre.width=largeur;cadre.height=440
+    await attendre(()=>w.innerWidth===largeur&&vue(q('#pied')))
+    test(tous('.row').every((b,i)=>rect(b).left===rect(q('.row')).left&&(!i||rect(b).top>=rect(tous('.row')[i-1]).bottom)),'une colonne sans chevauchement')
+    mesure('bibliothèque')
+    clic('#chercher');saisir('#filtre','océan')
+    await attendre(()=>q('.row'))
+    clic('.row')
+    await attendre(()=>q('#lignesExtrait').textContent.includes('Repère'))
+    test(!vue(q('#commandes'))&&!vue(q('#modifier')),'lecture sans commandes')
+    test(q('#titreExtrait').textContent==='Atlas'&&w.getComputedStyle(q('#titreExtrait')).fontStyle==='italic','titre en italique')
+    mesure('fiche')
+    clic('#missions');mesure('menu des fiches')
+    test(q('.item[aria-current]').textContent==='Atlas'&&w.getComputedStyle(q('.item[aria-current]')).fontStyle==='italic','repère de la fiche en cours')
+    test(!vue(q('#creer')),'aucune création')
+    cle('Escape');clic('#retour')
+    clic('#finRecherche')
+    const styles=tous('.mtitle').map(t=>w.getComputedStyle(t))
+    test(styles.length===15&&styles[0].fontStyle==='italic'&&styles.slice(1).every(s=>s.fontStyle==='normal'&&s.fontSize===styles[0].fontSize),'dernière fiche en italique seule et à taille constante')
+    clic('#menu')
+    test(!vue(q('#secours'))&&!vue(q('#ajouter')),'aucune écriture ou copie')
+    test(!w.performance.getEntriesByType('resource').some(e=>/^https?:/.test(e.name)),'bibliothèque hors ligne')
+    return
+ }
+ if(scenario){
+    largeur=350;cadre.width=largeur;cadre.height=440
+    await attendre(()=>w.innerWidth===largeur)
+    clic('#entrer');finir()
+    await attendre(()=>!q('#secours').disabled)
+    clic('#menu')
+    if(scenario===1){
+        test(vue(q('#accesUrgence'))&&d.activeElement===q('#voirArret'),'accès dégradé')
+    }else{
+        clic('#secours');clic('#selection')
+        await attendre(()=>!q('#reference').disabled)
+        saisir('#reference','a'.repeat(64));clic('#essayer')
+        await attendre(()=>!!terminerTest)
+    }
+    test(!q('#urgence').open,'fermé par défaut')
+    clic('#voirArret');mesure('urgence')
+    clic('#sansArret');test(!q('#urgence').open,'annulation')
+    clic('#voirArret');clic('#arreterCible')
+    await attendre(()=>q('#alerte').textContent.includes('Interdiction enregistrée'))
+    if(scenario===2){
+       terminerTest()
+       await attendre(()=>!q('#fermer').disabled)
+       test(q('#installer').disabled,'test périmé')
+    }
+    test(trames.filter(a=>a[1]==='arreter').length===scenario,'unicité')
+    return
+ }
+ for(largeur of [1440,1120,900,801,800,680,641,640,430,390,350,320]){
+   cadre.width=largeur;cadre.height=largeur===900?380:largeur===640?360:largeur===350?440:790
+   await new Promise(resolve=>setTimeout(resolve,30))
+   for(mode of [3,2,1]){
+    // Le sommaire masqué ne doit pas réduire l’ouverture, même après un retour.
+    const bloc=rect(q('#entrer'))
+    test(Math.abs((bloc.top+bloc.bottom)/2-w.innerHeight*.47)<2&&
+         Math.abs((bloc.left+bloc.right)/2-w.innerWidth*.5)<2,'centrage de l’ouverture')
+    clic('#entrer');finir();cle(String(mode))
+    test(fermer()&&tous('.row').length===30&&q('.row.recent .mtitle').textContent==='Dossier témoin','missions')
+    mesure('Accueil')
+    if(mode===2&&largeur>800){
+      clic('#marge');mesure('Marge');clic('#menu');clic('#aide');mesure('Aide en marge');cle('Escape')
+      clic('.row.recent');clic('#retour');test(fermer(),'retour de marge')
+    }
+    clic('#menu');mesure('Menu');clic('#aide');mesure('Aide')
+    test(!vue(q('#options'))&&vue(q('#aPropos'))&&!q('details[open]')&&tous('#aPropos dt').length===6,'aide')
+    clic('#aPropos summary');mesure('Crédits');clic('#parent');clic('#ajouter');mesure('Projet')
+    saisir('#nomProjet','Titre');cle('Escape');cle('n');test(q('#nomProjet').value==='Titre','conservation')
+    clic('#annulerProjet');test(fermer(),'annulation')
+    clic('#menu');await attendre(()=>!q('#secours').disabled);clic('#secours');mesure('Récupération')
+    test(q('#installer').disabled&&q('#essayer').disabled,'installation inactive')
+    clic('#fermer');clic('#aideBas');mesure('Aide en pied')
+    q('#sommaire').dispatchEvent(new w.Event('pointerdown',{bubbles:true}))
+    test(fermer(),'extérieur');clic('#haut')
+    clic('#chercher');saisir('#filtre','etude 10');test(tous('.row').length===1,'accents')
+    clic('#finRecherche');saisir('#typeEtat','Consultation','change')
+    test(tous('.row').length===1&&w.getComputedStyle(q('#typeEtat')).outlineStyle==='none','consultation')
+    clic('.row');test(fermer()&&vue(q('#fiche'))&&!q('details[open]'),'lecture');mesure('Lecture')
+    test(tous('#barres tr').length===4&&w.getComputedStyle(q('#barres .fall i')).backgroundColor==='rgb(195, 68, 25)','couleurs')
+    clic('#agrandir');mesure('Graphique');cle('Escape')
+    await attendre(()=>!q('#relire').disabled);clic('#commandes');mesure('État');clic('#stop');mesure('Confirmation')
+    test(d.activeElement===q('#non'),'annulation par défaut')
+    cle('Escape');test(fermer(),'confirmation annulée')
+    clic('#missions');mesure('Liste');saisir('#recherche','etude 20')
+    test(tous('.item').length===1,'recherche latérale')
+    cle('Escape');clic('#zoom')
+    for(const nom of ['sources','rapport','preuves','journal','continuite','synthese']){
+      saisir('#vue',nom,'change');test(vue(q('#'+nom)),'rubrique '+nom);mesure(nom)
+      if(nom==='continuite')test(tous('#observations details').length===29,'registre')
+    }
+    clic('#zoom');clic('#retour');test(tous('.row').length===1&&fermer(),'retour sans marge')
+    saisir('#typeEtat','','change');clic('#couverture');finir()
+   }
+ }
+ test(trames.every(a=>a[0]==='accueil'||a[1]==='lire'),'absence de mutation')
+ test(!w.performance.getEntriesByType('resource').some(e=>/^https?:/.test(e.name)),'hors ligne')
+}
+function fin(){
+ const bilan=n+' contrôles, '+erreurs.length+' échecs'
+ document.querySelector('p').textContent=bilan
+ journal.textContent=erreurs.join('\n')
+ window.webkit?.messageHandlers?.verification?.postMessage(bilan+'\n'+journal.textContent)
+}
+cadre.onload=()=>{
+ if(!cadre.contentDocument.getElementById('entrer'))return
+ parcours().then(()=>{
+    if(scenario<4){scenario++;charger()}else fin()
+ }).catch(e=>{erreurs.push([largeur,mode,e.message,e.stack].join(' '));fin()})
+}
+function charger(){cadre.srcdoc=page.replace('<head>',()=>'<head><script>('+hote.toString()+')()<\/script>')}
+charger()
+</script></html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{HASH}}'; style-src 'unsafe-inline'; font-src data:; img-src blob:; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>Cap</title>
+<style>/*STYLE*/</style>
+</head><body>
+<div id="screen"><div class="skin">
+<main class="opening" id="ouverture"><h1>
+<button id="entrer" class="enter" aria-label="CAP · Ouvrir le menu des missions" aria-describedby="purpose" aria-keyshortcuts="M Enter">
+<span class="brand">{{CAP-Palier}}</span><span class="statement" id="purpose">L’avenir a une <em>mémoire.</em></span>
+</button></h1></main>
+<div id="espace" hidden>
+<div id="accueil" class="presentation v3" hidden>
+<header class="top" id="entete">
+<button id="marge" class="rail" aria-label="Déployer la marge" aria-expanded="false">{{panel-left}}{{panel-left-close}}</button>
+<button id="nouvelle" class="new" aria-label="Nouvelle mission">{{plus}}<span>Nouvelle mission</span></button>
+<button id="couverture" class="lockup" aria-label="Cap · Retour à l’ouverture"><span class="emblem">{{CAP-Seuil}}</span><span class="brand">{{CAP-Palier}}</span></button>
+<button id="chercher" class="look" aria-label="Rechercher une mission (/)" aria-keyshortcuts="/">{{search}}<span>Rechercher</span></button>
+<button id="menu" class="menuLabel" aria-expanded="false">Menu {{chevron-down}}</button>
+</header>
+<main id="sommaire" class="home" tabindex="-1" aria-label="Menu des missions">
+<div class="searchwell" id="recherches" hidden><label class="field">{{search}}<input type="search" id="filtre" autocomplete="off" placeholder="Rechercher une mission" aria-label="Rechercher une mission"></label><button id="finRecherche" class="light">Fermer</button></div>
+<div class="listTitle"><h1 id="rubrique">Sommaire</h1><small id="nombre"></small>
+<label class="filter" id="filtreEtat"><span id="choixEtat">Tous les états</span>{{chevron-down}}
+<select id="typeEtat" aria-label="Filtrer par état"><option value="">Tous les états</option><option>Consultation</option><option>Fiche</option><option>En pause</option><option>Départs interdits</option><option>À vérifier</option><option>Reçus déclarés</option><option>Brouillon</option></select></label></div>
+<div id="catalogue" class="list"></div>
+<div id="aucune" class="empty" hidden><p id="absence"></p><button class="under" id="effacer">Afficher toutes les missions</button></div>
+<p class="muted" id="portee"></p>
+<p class="muted" role="status" id="couvertureLocale" hidden></p>
+<footer id="pied"><button id="haut" class="under">Retour en haut</button><button id="aideBas">Aide et raccourcis</button></footer>
+</main></div>
+<div id="lecteur" class="workspace" hidden><div class="readpane" id="lecture">
+<header class="readbar">
+<button class="back" id="retour" aria-label="Retour au sommaire">{{arrow-left}}<span>Sommaire</span></button>
+<button class="switcher" id="missions" aria-expanded="false" aria-keyshortcuts="M">Missions {{chevron-down}}</button>
+<div class="actions"><button id="zoom" class="zoom" aria-label="Agrandir ou réduire le texte" aria-pressed="false">Aa</button>
+<button id="commandes" class="track" aria-label="État et commandes" aria-expanded="false">État</button></div>
+</header>
+<main id="contenu" class="reading" tabindex="-1">
+<div id="extrait" hidden>
+<div class="meta" id="detailExtrait"></div><h1 id="titreExtrait"></h1><p class="subject" id="objetExtrait"></p>
+<article id="lignesExtrait"></article>
+<button class="under" id="modifier" hidden>Modifier le brouillon</button>
+</div>
+<div id="fiche" hidden>
+<div class="meta"><span id="statut"></span><span id="date"></span></div>
+<h1 id="titre"></h1><p id="sujet" class="subject"></p>
+<nav class="tabs" aria-label="Rubriques"><label class="picker"><span id="choixVue">Synthèse</span>{{chevron-down}}
+<select id="vue" aria-label="Rubrique de la mission"><option value="synthese">Synthèse</option><option value="sources">Sources</option><option value="rapport">Rapport</option><option value="preuves">Preuves</option><option value="journal">Journal</option><option value="continuite">Continuité</option></select></label></nav>
+<article>
+<section id="synthese">
+<p id="conclusion" class="lead"></p><p id="acquis"></p>
+<figure class="profile" id="graphique">
+<figcaption>Zooplancton rencontré en dérive simulée<button id="agrandir" class="expand" aria-label="Agrandir le graphique" aria-expanded="false">{{arrow-up-right}}</button></figcaption>
+<table aria-label="Variation moyenne de la concentration de zooplancton par profondeur"><thead><tr>
+<th scope="col">Profondeur</th><th scope="col"><span class="axis" aria-hidden="true"><span>0</span><span id="graduation"></span><span id="maximum"></span></span></th><th scope="col">Variation</th></tr></thead>
+<tbody id="barres"></tbody></table><p id="ancien" class="muted"></p></figure>
+<section class="next"><h2>Prochaine étape</h2><p id="suite"></p></section>
+<details class="proof"><summary>Objectif et responsable</summary><p id="objet"></p><p id="decision"></p></details>
+<button id="versSources" class="under">Consulter les sources {{arrow-right}}</button>
+</section>
+<section id="sources" hidden><h2>Notes de lecture</h2><div id="liste"></div></section>
+<section id="rapport" class="report" hidden><p class="muted" id="edition"></p><div id="texte"></div></section>
+<section id="preuves" hidden><h2>Reçu du document</h2><dl class="facts" id="identite"></dl>
+<h2>Arrêt indépendant</h2><p id="suivi"></p><details class="proof"><summary>Constat du superviseur</summary><p id="trace"></p></details>
+<h2>Ressources et droits</h2><p>Rust et SQLite sur cet appareil. Aucun moteur d’inférence. Durée totale, température et quotas inconnus. La consultation ne lance aucun traitement en arrière-plan.</p>
+<p id="aideReprise">La reprise rétablit uniquement la consultation. Toute nouvelle écriture documentaire et toute restauration exigent un contrôle séparé. Arrêt de secours disponible hors de cette fenêtre.</p></section>
+<section id="journal" hidden><h2>Chronologie locale</h2><div id="log"></div></section>
+<section id="continuite" hidden>
+<h2>Résultat de l’opération</h2><p id="operation"></p><p id="bilan"></p>
+<h2>Commandes sur cet appareil</h2><p id="autorite"></p>
+<h2>Autres opérations</h2><p id="resumeRegistre"></p><div id="observations"></div>
+<h2>En cas de perte de l’appareil</h2><p id="aideContinuite">La récupération permet de tester une copie avant toute installation. Les anciens ordres restent inactifs.</p>
+<p class="muted">Le dernier contrôle extérieur figure dans le journal privé de développement. Une copie locale seule ne prouve pas sa fraîcheur.</p>
+<button id="recuperer" class="under">Récupération {{arrow-right}}</button></section>
+</article><p class="muted ver" id="version"></p></div>
+</main></div></div></div></div></div>
+<div id="messages" hidden><div id="alerte" role="status" aria-live="polite"></div><div id="accesUrgence" hidden>Arrêt de la cible locale disponible dans Menu → Arrêt indépendant.</div><div id="incident" role="alert" hidden></div></div>
+<div id="dropdown" hidden role="group">
+<details id="urgence" hidden>
+<summary id="voirArret">Arrêt indépendant</summary>
+<p id="cibleArret"></p>
+<p>Interdiction définitive de tout nouveau départ de cette génération et interruption du suivi local. Les documents restent accessibles.</p>
+<div class="formbar"><button class="light" id="sansArret">Annuler</button><button class="black" id="arreterCible">Arrêter</button></div>
+</details>
+<div id="options" hidden>
+<div><button id="ajouter">Nouvelle mission</button><button id="details" aria-pressed="false">Afficher les détails</button></div>
+<div class="styles" role="group" aria-label="Présentation"><button id="dispo3" aria-pressed="true">Sommaire {{check}}</button><button id="dispo2" aria-pressed="false">Marge {{check}}</button><button id="dispo1" aria-pressed="false">Ligne {{check}}</button></div>
+<div><button id="actualiser">Actualiser</button><button id="infoLocale" hidden>Bibliothèque</button><button id="secours">Récupération</button><button id="aide">Aide et raccourcis</button></div>
+</div>
+<div id="dossiers" hidden><label class="field">{{search}}<input id="recherche" type="search" autocomplete="off" placeholder="Rechercher…" aria-label="Rechercher dans les missions"></label>
+<div class="sidetitle">Dossiers <span id="total"></span></div><p class="muted" role="status" id="porteeLocale" hidden></p><div class="sidelines" id="autres"></div><button id="creer" class="new">{{plus}}Nouvelle mission</button></div>
+<div class="panelHead" id="bandeau" hidden><button class="light" id="parent" aria-label="Retour au menu">{{arrow-left}}</button><h2 id="intitule"></h2><button id="fermer" class="light" aria-label="Fermer">{{x}}</button></div>
+<div class="panelBody" id="panneau" hidden>
+<section id="bibliotheque" hidden>
+<p id="controleLocal" role="status"></p>
+<p>Le contrôle porte sur les fiches reçues sur cet appareil. Des dossiers peuvent manquer.</p>
+</section>
+<section id="aPropos" class="help" hidden>
+<p>Cap {{VERSION}} · <span id="mode">Privé · Sur cet appareil</span>. Consultation locale hors ligne.</p>
+<p id="aideLocale">Seule la référence de la dernière mission consultée est mémorisée sur cet appareil. Les brouillons et les réglages disparaissent à la fermeture de la fenêtre.</p>
+<dl><dt>1 · 2 · 3</dt><dd>Dans la liste, passer de Ligne à Marge ou à Sommaire</dd><dt>M</dt><dd>Ouvrir ou fermer le menu des missions ou la liste temporaire du dossier</dd><dt>/</dt><dd>Rechercher une mission</dd><dt id="toucheN">N</dt><dd id="aideN">Créer un brouillon</dd><dt>?</dt><dd>Ouvrir cette aide</dd><dt>Échap</dt><dd>Revenir à la liste, puis à l’ouverture</dd></dl>
+<details><summary>Crédits et licences</summary><p>CAP · Lettrage Palier et signe Seuil. Libre Baskerville et Source Sans 3 · SIL OFL. Pictogrammes Lucide et Feather.</p><pre lang="en">{{LICENCES}}</pre></details>
+</section>
+<form id="brouillon" hidden autocomplete="off">
+<label>Titre<input id="nomProjet" maxlength="95" required placeholder="Nom du dossier"></label>
+<label>Objet<textarea id="objetProjet" rows="4" maxlength="350" required placeholder="Question ou objectif de la mission"></textarea></label>
+<p class="muted">Brouillon privé, conservé dans cette fenêtre uniquement. Aucune opération ne sera lancée.</p>
+<div class="formbar"><button type="button" class="light" id="annulerProjet">Annuler</button><button class="black" id="validerProjet">Créer le brouillon</button></div></form>
+<section id="etat" hidden>
+<p id="limite"></p><div class="ordre"><button id="pause" disabled>Pause</button><button id="reprendre" disabled>Reprendre</button><button id="stop" disabled>Arrêter</button></div>
+<button class="under" id="relire">Actualiser</button><p class="muted"><span id="libContact">Dernier contact du pilote</span> · <span id="contact"></span></p>
+<p class="muted">Commandes distantes indisponibles. Aucun modèle actif.</p></section>
+<section id="confirmer" hidden><p id="effet"></p><div class="formbar"><button class="light" id="non">Annuler</button><button class="black" id="oui">Confirmer</button></div></section>
+<section id="assistant" hidden>
+<p>Vérifier d’abord l’empreinte du ZIP dans le journal privé Notion et extraire le kit dans un dossier neuf.</p>
+<div class="etape"><b>1 · Choisir la copie</b><div class="choix"><button id="kit">Utiliser le kit extrait</button><button id="selection">Choisir un fichier…</button></div><div id="fichier">Aucun fichier</div></div>
+<div class="etape"><label for="reference"><b>2 · Coller le SHA-256 de Dossier.cap</b></label>
+<p class="muted">Empreinte du dossier lue dans Notion, distincte de celle du ZIP.</p>
+<input id="reference" type="text" spellcheck="false" autocomplete="off" placeholder="64 caractères hexadécimaux"></div>
+<button id="essayer" disabled>Tester en isolation</button>
+<p id="diagnostic" role="status" aria-live="polite"></p>
+<button id="installer" class="black" disabled>Restaurer en consultation</button>
+</section></div></div>
+<script type="module">/*SCRIPT*/</script>
+</body></html>

@@ -1,0 +1,34 @@
+[workspace]
+members = ["systeme", "coeur", "bureau", "bibliotheque"]
+default-members = [".", "systeme", "coeur", "bureau"]
+resolver = "3"
+
+[package]
+name = "cap"
+version = "0.3.1"
+edition = "2024"
+publish = false
+license-file = "LICENSE.md"
+description = "Consultation et reprise locale de missions privées"
+
+[features]
+default = ["sqlite-integree"]
+sqlite-integree = ["cap-coeur/sqlite-integree"]
+# Construction réservée à l’admission supervisée, absente du paquet de consultation.
+admission = ["cap-coeur/admission"]
+
+[workspace.dependencies]
+rusqlite = { version = "0.44.0", default-features = false, features = ["extra_check", "fallible_uint"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+
+[dependencies]
+cap-coeur = { path = "coeur", default-features = false }
+rusqlite = { workspace = true, features = ["backup"] }
+serde.workspace = true
+serde_json.workspace = true
+
+cap-systeme = { path = "systeme" }
+
+[dev-dependencies]
+tempfile = "3.27.0"

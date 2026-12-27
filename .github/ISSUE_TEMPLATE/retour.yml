@@ -1,0 +1,31 @@
+name: Retour après essai
+description: Partager une observation, même brève, sur la démonstration ou le lecteur local.
+title: "[Essai] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci pour cet essai. Une phrase suffit pour le premier retour prévu par la licence CAP 1.0.
+        **Le titre et les réponses sont publics.** Utiliser uniquement des exemples fictifs, sans conversation personnelle, nom, adresse, capture, fichier, identifiant ni journal technique. Pour un problème de sécurité, consulter SECURITY.md.
+  - type: textarea
+    id: observation
+    attributes:
+      label: Quel a été le résultat de l’essai ?
+      description: Indiquer simplement ce qui a fonctionné ou ce qui a gêné.
+      placeholder: La recherche « phare » a retrouvé les échanges attendus. Le bouton de retour m’a manqué au premier passage.
+    validations:
+      required: true
+  - type: dropdown
+    id: parcours
+    attributes:
+      label: Parcours essayé (facultatif)
+      options:
+        - Démonstration dans le navigateur
+        - Lecteur local
+        - Compilation et tests
+        - Autre
+  - type: textarea
+    id: suite
+    attributes:
+      label: Quelle amélioration serait la plus utile ? (facultatif)
+      placeholder: Une seule idée suffit.

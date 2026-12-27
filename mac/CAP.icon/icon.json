@@ -1,0 +1,57 @@
+{
+  "fill": {
+    "automatic-gradient": "extended-srgb:0.93333,0.94902,0.96471,1.00000"
+  },
+  "fill-specializations": [
+    {
+      "appearance": "dark",
+      "value": {
+        "automatic-gradient": "extended-srgb:0.01961,0.03529,0.07843,1.00000"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "layers": [
+        {
+          "fill": {
+            "automatic-gradient": "extended-srgb:0.01961,0.03529,0.07843,1.00000"
+          },
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "automatic-gradient": "extended-srgb:0.93333,0.94902,0.96471,1.00000"
+              }
+            }
+          ],
+          "glass": true,
+          "image-name": "Seuil.svg",
+          "name": "Seuil",
+          "position": {
+            "scale": 0.739,
+            "translation-in-points": [
+              0,
+              2
+            ]
+          }
+        }
+      ],
+      "name": "Seuil",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.43
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.67
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+[package]
+name = "cap-coeur"
+version = "0.3.1"
+edition = "2024"
+publish = false
+license-file = "../LICENSE.md"
+description = "Règles, documents et consultation en mémoire des sauvegardes Cap"
+
+[features]
+default = ["sqlite-integree"]
+sqlite-integree = ["rusqlite/bundled"]
+admission = []
+
+[dependencies]
+rusqlite = { workspace = true, features = ["serialize"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2 = { version = "0.11.3", default-features = false }
+thiserror = "2.0.24"

@@ -1,0 +1,15 @@
+# Journal des modifications
+
+## 2026-12-27 · CAP 0.3.1 · Copie de démonstration 1
+
+**Origine** — CAP 0.3.1 b19. **Responsable de la préparation** — MichaelPierrot, avec assistance de Codex.
+
+- **Cœur, interface, outils et scénarios.** Remplacement de la cible d’exploitation et de ses identifiants par une mission fictive de démonstration. Les vérifications SQL, les commandes et les tests utilisent cette cible commune. Cet instantané ne doit pas servir à piloter une installation existante.
+- **Documentation.** Nouvelle présentation du dépôt et consignes de secours génériques. Les instructions propres à l’installation d’origine et son historique Git restent hors de la copie.
+- **Distribution.** Ajout de la licence CAP 1.0, des crédits, des consignes de contribution et des contrôles de confidentialité. Aucun changement de licence sur les composants tiers.
+- **Validation.** Les scénarios de démonstration et la compilation de l’interface restent séparés de tout corpus réel. Aucun binaire natif n’est distribué.
+- **Essai public.** Ajout d’une page HTML autonome, de douze conversations fictives et d’un formulaire de retour. La simulation remplace la connexion au moteur natif. Aucun fichier privé n’est nécessaire.
+
+## Format des prochaines entrées
+
+Indiquer la date, la version de départ, la référence modifiée, le nom ou pseudonyme responsable, les composants touchés, ce qui a changé, l’effet observable et les contrôles exécutés.
