@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://michaelpierrot.github.io/CAP/"><img src="demo/Ouverture-CAP.png" width="460" alt="CAP · L’avenir a une mémoire."></a>
-  <p><a href="https://michaelpierrot.github.io/CAP/"><strong>Essayer CAP en ligne</strong></a>　·　<a href="https://michaelpierrot.github.io/CAP/#film">Voir la vidéo de 37 secondes</a>　·　<a href="https://michaelpierrot.github.io/CAP/retour.html">Répondre sans compte</a></p>
+  <p><a href="https://michaelpierrot.github.io/CAP/"><strong>Essayer CAP en ligne</strong></a>　·　<a href="https://michaelpierrot.github.io/CAP/#modes">Clair et sombre · 18 s</a>　·　<a href="https://michaelpierrot.github.io/CAP/#film">Recherche · 37 s</a>　·　<a href="https://michaelpierrot.github.io/CAP/retour.html">Répondre sans compte</a></p>
   <p><a href="https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/Essayer-CAP.html"><strong>Télécharger la démonstration</strong></a>　·　<a href="https://github.com/MichaelPierrot/CAP/issues/new?template=retour.yml"><strong>Donner un retour</strong></a></p>
 </div>
 

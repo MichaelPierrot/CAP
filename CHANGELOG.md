@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 2026-12-29 · CAP 0.3.4 · Film des deux modes
+
+**Origine** — fd4a43a. **Responsable** — MichaelPierrot, avec assistance de Codex.
+
+- Un film muet de 18 secondes montre comment passer en mode sombre et revenir au mode clair sans perdre le passage. Le premier film de 37 secondes reste disponible.
+
 ## 2026-12-29 · CAP 0.3.4 · Démonstration multi-agents en développement
 
 **Origine** — Édition publique 0.3.1, révision 4775e37. **Responsable** — MichaelPierrot, avec assistance de Codex et revue de code avec Grok Build dans T3 Code.
