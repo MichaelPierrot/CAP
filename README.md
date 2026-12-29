@@ -7,6 +7,12 @@
 
 **CAP · 0.3.4 · Version de démonstration en cours de développement**
 
+[Télécharger CAP Demo pour Mac](https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/CAP-Demo-0.3.4-macOS-arm64.zip) · Apple Silicon · macOS 15 ou ultérieur · [Construction et historique](mac/DEMO.md)
+
+Décompressez l’archive et ouvrez **CAP Demo.app** pour parcourir 12 échanges fictifs en français ou en anglais. Le bouton **EN** ou **FR** change la langue de l’interface. Les textes gardent leur langue d’origine. Cette démo autonome ne contient aucune bibliothèque personnelle et ne propose aucun import. Sa signature est locale, sans notarisation Apple. Si macOS bloque l’ouverture, gardez vos protections actives et [essayez la version web](https://michaelpierrot.github.io/CAP/).
+
+SHA-256 · `a06879fec22dd287cfd890e86efdef6139f56ee6fd62b775089b1d728e422863`
+
 Une recherche commence dans ChatGPT. Claude relève une source manquante. Une correction arrive dans Slack. Deux semaines plus tard, quelle réponse a été retenue, sur quel document s’appuie-t-elle et que reste-t-il à vérifier ?
 
 CAP vise à réunir, sur l’appareil de l’utilisateur, le travail d’une même mission mené avec plusieurs assistants et agents. On doit pouvoir retrouver un passage dans son contexte, distinguer les versions, voir qui a proposé quoi et choisir les seuls éléments à transmettre pour poursuivre ailleurs. **La personne qui mène la mission garde la décision.**
