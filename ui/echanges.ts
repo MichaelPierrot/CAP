@@ -181,6 +181,7 @@ function installerEchanges(){
         liste.replaceChildren();navigation.replaceChildren()
         liste.className=['domaines','sommaire'].includes(niveau)?'list':'fils'
         liste.style.setProperty('--lignes',String(Math.ceil(n/2)))
+        el('rubrique').setAttribute('translate',niveau==='fil'||niveau==='liste'&&!requete?'no':'yes')
         txt('rubrique',titre);txt('nombre',info);txt('portee','')
         ecran.scrollTop=0;ajusterPied()
         if(document.activeElement!==champ&&!el('espace').hidden)el('sommaire').focus({preventScroll:true})
@@ -210,7 +211,7 @@ function installerEchanges(){
     function sommaire(){
         nettoyer();domaine=''
         vue('sommaire','Sommaire','Lecture seule')
-        ligne('Échanges',themes,!!dernierDomaine)
+        ligne('Échanges',themes,!!dernierDomaine).querySelector('span')?.setAttribute('data-libelle','')
     }
     function themes(){
         nettoyer();domaine=''
@@ -256,7 +257,7 @@ function installerEchanges(){
                 const filtre=ajout(navigation,'select') as HTMLSelectElement
                 filtre.setAttribute('aria-label','Filtrer les résultats par domaine')
                 ajout(filtre,'option','Tous les domaines').setAttribute('value','')
-                for(const [nom] of domaines)ajout(filtre,'option',nom)
+                for(const [nom] of domaines)ajout(filtre,'option',nom).setAttribute('translate','no')
                 filtre.value=limite
                 filtre.onchange=()=>{limite=filtre.value;numero=0;resultats()}
             }
@@ -297,7 +298,7 @@ function installerEchanges(){
                 vue('fil',f.titre,date(f.date))
                 action(navigation,requete?'Résultats':f.domaine,()=>{
                     el('recherches').hidden=!requete;resultats()
-                })
+                }).setAttribute('translate',requete?'yes':'no')
                 const details=ajout(liste,'details')
                 ajout(details,'summary',f.domaine+' · '+(f.partiel?'Partiel':'Indexé')+' · Source')
                 ajout(details,'p','ChatGPT · '+v.origine+' · Texte indexé. Intégrité de la copie vérifiée à l’ouverture. Pièces disponibles en consultation locale. Les autres restent référencées. Accès distant non vérifié.')
@@ -326,6 +327,7 @@ function installerEchanges(){
                     const a=ajout(liste,'section');a.className='messageFil'
                     ajout(a,'h2',(m.role==='user'?'Question':'Réponse')+(m.date?' · '+date(m.date):'')+(!m.actif?' · Variante':''))
                     const corps=ajout(a,'p'),s=m.parties.join('\n')
+                    corps.setAttribute('translate','no')
                     if(m.uid===cible&&m.position!==undefined){
                         corps.textContent=s.slice(0,m.position)
                         ancre=ajout(corps,'mark',s.slice(m.position,m.position+(m.longueur??1)))

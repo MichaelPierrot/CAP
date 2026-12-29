@@ -21,7 +21,8 @@ function signe(_,nom){
     if(nom.startsWith('CAP-'))return svg
     return '<span class="ico" aria-hidden="true">'+svg.replace('stroke-width="2"','stroke-width="1.65"')+'</span>'
 }
-const js=[adaptateur,join(compilation,'ui/app.js'),join(compilation,'ui/echanges.js')].map(f=>fs.readFileSync(f,'utf8')).join('\n;/*interface-commune*/\n')
+const traduction=source('langue.js')+'\nfunction langueCap(){installerLangue('+JSON.stringify(JSON.parse(source('en.json')))+',false)}'
+const js='langueCap();\n'+[adaptateur,join(compilation,'ui/app.js'),join(compilation,'ui/echanges.js')].map(f=>fs.readFileSync(f,'utf8')).join('\n;/*interface-commune*/\n')+'\n;'+traduction
 if(/<\/script/i.test(js))throw Error('Script non intégrable')
 const hash=createHash('sha256').update(js.replace(/\r\n?/g,'\n')).digest('base64')
 const html=source('index.html').replace('{{VERSION}}',()=>version).replace('{{HASH}}',()=>hash)

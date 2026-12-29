@@ -1,5 +1,6 @@
 import {readFileSync as lire,existsSync as existe} from 'node:fs'
 import {strict as exiger} from 'node:assert'
+import {resolve,sep} from 'node:path'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {mkdtempSync} from 'node:fs'
@@ -12,8 +13,28 @@ const apercus=['intervenants','poursuivre','mobile']
 for(const nom of apercus)exiger.deepEqual(lire(dossier+'/'+nom+'.html'),lire('docs/'+nom+'.html'))
 execFileSync(process.execPath,['demo/web.mjs',dossier+'/essai.html'])
 exiger.deepEqual(lire(dossier+'/essai.html'),lire('docs/essai.html'))
-for(const f of ['index','retour','essai',...apercus]){
-    const s=texte('docs/'+f+'.html')
+execFileSync(process.execPath,['demo/english.mjs',dossier+'/en'])
+exiger.deepEqual(lire(dossier+'/en/Try-CAP.html'),lire('demo/Try-CAP.html'))
+for(const f of ['essai',...apercus])exiger.deepEqual(lire(dossier+'/en/'+f+'.html'),lire('docs/en/'+f+'.html'))
+for(const langue of ['fr','en'])for(const f of ['index','retour','essai',...apercus]){
+    const racine=langue==='fr'?'docs':'docs/en'
+    const s=texte(racine+'/'+f+'.html')
+    exiger.ok(s.includes('<html lang="'+langue+'"'),racine+'/'+f)
+    if(f==='essai'||f==='mobile'){
+        exiger.match(s,/id="langue"/)
+        const js=s.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1]
+        const hash=createHash('sha256').update(js.replace(/\r\n?/g,'\n')).digest('base64')
+        exiger.ok(s.includes("script-src 'sha256-"+hash+"'"))
+        if(f==='essai'){
+            const passages=["La marea sube al amanecer.","La marée monte à l’aube.","The boats return at dusk.","Les bateaux rentrent au crépuscule."]
+            let i=-1
+            for(const passage of passages){
+                const j=js.indexOf(passage,i+1)
+                exiger.ok(j>i,'texte original puis réponse, dans les deux éditions')
+                i=j
+            }
+        }
+    }
     exiger.match(s,/content="no-referrer"/)
     exiger.match(s,/default-src 'none'/)
     exiger.match(s,/form-action 'none'/)
@@ -25,9 +46,11 @@ for(const f of ['index','retour','essai',...apercus]){
         // Le même script sert au banc local. L’aperçu autonome interdit les connexions.
         exiger.match(s,/connect-src 'none'/)
         exiger.match(s,/const demo=missions\(\)/)
-        const js=s.match(/<script>([\s\S]*?)<\/script>/)[1]
-        const hash=createHash('sha256').update(js.replace(/\r\n?/g,'\n')).digest('base64')
-        exiger.ok(s.includes("script-src 'sha256-"+hash+"'"))
+        const statuts=html=>Array.from(html.matchAll(/\betat:"([^"]+)"/g),m=>m[1])
+        exiger.deepEqual(statuts(s),['À décider','En cours','En pause','En cours'])
+        const fonction=html=>html.slice(html.indexOf('function agir('),html.indexOf('const demo=missions()'))
+        exiger.ok(fonction(s).length>300)
+        exiger.equal(fonction(s),fonction(texte('docs/mobile.html')))
     }else exiger.doesNotMatch(s,/fetch\(/i)
     if(f!=='essai'&&f!=='mobile')exiger.doesNotMatch(s,/<script\b/i)
     for(const [,attr,chemin] of s.matchAll(/\b(href|src|poster)="([^"]+)"/g)){
@@ -38,8 +61,9 @@ for(const f of ['index','retour','essai',...apercus]){
         else {
             const [local,ancre]=chemin.split('#')
             const fichier=local.replace(/\?v=2$/,'')
-            exiger.ok(!fichier.includes('..') && existe('docs/'+fichier),chemin)
-            if(ancre)exiger.ok(texte('docs/'+fichier).includes('id="'+ancre+'"'))
+            const cible=resolve(racine,fichier)
+            exiger.ok(cible.startsWith(resolve('docs')+sep)&&existe(cible),chemin)
+            if(ancre)exiger.ok(texte(cible).includes('id="'+ancre+'"'))
         }
     }
 }

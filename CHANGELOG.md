@@ -1,5 +1,15 @@
 # Journal des modifications
 
+[English](CHANGELOG.en.md)
+
+## 2026-12-29 · CAP 0.3.4 · Édition bilingue
+
+**Origine** — 174efff. **Responsable** — MichaelPierrot, avec assistance de Codex.
+
+- Accueil, lecteur de démonstration web et hors ligne, échanges fictifs, aperçus multi-agents, essai mobile, films, documentation et retours en anglais. Le français reste accessible. Les deux langues utilisent les mêmes exemples et contrôles de confidentialité.
+- Ajout du dictionnaire et du générateur de démonstration en anglais. Vérifications de reconstruction, des liens, des empreintes de script et des parcours WebKit. Texte français de la licence et formats de données inchangés.
+- Dans le lecteur et sur mobile, le bouton FR ou EN et la touche L changent les commandes et la phrase sous CAP. La recherche « marea » montre les textes d’origine suivis de leurs traductions, conservés dans le même ordre.
+
 ## 2026-12-29 · CAP 0.3.4 · Film des deux modes
 
 **Origine** — fd4a43a. **Responsable** — MichaelPierrot, avec assistance de Codex.

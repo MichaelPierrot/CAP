@@ -1,4 +1,5 @@
 <div align="center">
+  <p><strong>Français</strong>　·　<a href="README.en.md"><strong>English guide</strong></a>　·　<a href="https://michaelpierrot.github.io/CAP/en/">Try CAP in English</a></p>
   <a href="https://michaelpierrot.github.io/CAP/"><img src="demo/Ouverture-CAP.png" width="460" alt="CAP · L’avenir a une mémoire."></a>
   <p><a href="https://michaelpierrot.github.io/CAP/"><strong>Essayer CAP en ligne</strong></a>　·　<a href="https://michaelpierrot.github.io/CAP/#modes">Clair et sombre · 18 s</a>　·　<a href="https://michaelpierrot.github.io/CAP/#film">Recherche · 37 s</a>　·　<a href="https://michaelpierrot.github.io/CAP/retour.html">Répondre sans compte</a></p>
   <p><a href="https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/Essayer-CAP.html"><strong>Télécharger la démonstration</strong></a>　·　<a href="https://github.com/MichaelPierrot/CAP/issues/new?template=retour.yml"><strong>Donner un retour</strong></a></p>
@@ -9,6 +10,10 @@
 Une recherche commence dans ChatGPT. Claude relève une source manquante. Une correction arrive dans Slack. Deux semaines plus tard, quelle réponse a été retenue, sur quel document s’appuie-t-elle et que reste-t-il à vérifier ?
 
 CAP vise à réunir, sur l’appareil de l’utilisateur, le travail d’une même mission mené avec plusieurs assistants et agents. On doit pouvoir retrouver un passage dans son contexte, distinguer les versions, voir qui a proposé quoi et choisir les seuls éléments à transmettre pour poursuivre ailleurs. **La personne qui mène la mission garde la décision.**
+
+Dans le lecteur, **EN** ou **FR** en haut à gauche change la langue de l’interface, y compris la phrase sous CAP. La touche **L** fait la même chose hors des champs de saisie. Les textes consultés, les brouillons, la recherche et le choix clair ou sombre restent en place. Chaque édition propose ses propres exemples fictifs, en [français](https://michaelpierrot.github.io/CAP/) ou en [anglais](https://michaelpierrot.github.io/CAP/en/).
+
+Cherche **marea** dans la démonstration. Dans le même échange, deux passages en espagnol et en anglais sont chacun suivis de la réponse en français. Ces traductions font déjà partie de la conversation. CAP les restitue dans l’ordre et ne transmet aucun texte à un traducteur.
 
 ## Quatre essais sans compte
 
@@ -112,6 +117,7 @@ Après `npm test`, exécuter `node tests/site.mjs` depuis la racine. Le contrôl
 
 - [Essai autonome](demo/construire.mjs) et [version web](demo/web.mjs) utilisent le même [jeu fictif](demo/simulation.js). Le film muet de 37 secondes présente la recherche telle qu’elle apparaissait en 0.3.1.
 - [Aperçus](demo/apercus.mjs) exécute les exemples Rust [contributions](coeur/examples/contributions.rs) et [poursuivre](bibliotheque/examples/poursuivre.rs) avec des données fictives, dont la [fiche à transmettre](demo/fiche.json). Les pages reprennent leurs résultats à l’exception de l’identifiant aléatoire du reçu. Le troisième aperçu utilise quatre missions en mémoire.
+- [Version anglaise](demo/english.mjs) — `node demo/english.mjs target/anglais` dans une destination neuve génère le lecteur et les trois aperçus à partir des démonstrations françaises et des exemples traduits. Le [lexique de l’interface](ui/en.json) est embarqué localement. Les [guides en anglais](README.en.md) couvrent aussi la compilation et les conditions d’utilisation.
 - Le [banc mobile](mobile/) sert à vérifier l’association temporaire sur la boucle locale du Mac. L’aperçu publié ne se connecte à aucun appareil.
 - Les [tests du format Claude](tests/sonde_claude.py) fabriquent leurs propres ZIP temporaires. La [sonde](maintenance/sonde_claude.py) reconnaît seulement les repères de ce jeu fictif et ne charge rien dans la bibliothèque.
 

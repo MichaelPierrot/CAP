@@ -287,7 +287,7 @@ footer button:hover{text-decoration:underline;text-underline-offset:.22em}
 }
 @media(max-width:640px){
  .presentation{--gutter:.7rem}
- .v1 .top>.new{font-size:0;gap:0;margin-left:-.7rem}
+ .v1 .top>.new{font-size:0;gap:0;margin-left:0}
  .v1 .top>.new .ico{width:21px;height:21px}
  .v1 .top{min-height:4.5rem}
  .top .lockup{width:5.85rem}
@@ -619,19 +619,26 @@ html[data-tab] #sommaire:focus-visible #rubrique,html[data-tab] #contenu:focus-v
 #apparence{position:fixed;top:.42rem;right:.4rem;z-index:6;width:2.5rem;height:2.5rem;
  border-radius:50%;background:var(--fond);color:var(--encre);transition:none}
 #alerteTheme:not(:empty){position:fixed;bottom:0;left:0;z-index:7;color:var(--encre);background:var(--fond);padding:.5rem;pointer-events:none}
+#langue{position:fixed;top:.42rem;left:.4rem;z-index:6;min-width:2.5rem;height:2.5rem;
+ border-radius:50%;background:var(--fond);color:var(--encre);font:600 .93rem var(--ui);transition:none}
+#langue:hover{background:var(--fog)}
+#langue:focus-visible{outline:2px solid currentColor}
 #apparence:hover{background:var(--fog)}
 #apparence:focus-visible{outline:2px solid currentColor;outline-offset:0}
 #apparence svg{width:1.13rem;height:1.13rem}
 
 .presentation:not(.v2) .top,.presentation.folded .top.compact{padding-inline:max(3.55rem,var(--space))}
-.readpane .readbar{padding-right:max(3.2rem,4.8%)}
+.readpane .readbar{padding-inline:max(3.15rem,4.8%)}
+.readpane .readbar .back,.v2 .compact .rail{margin-left:0}
+@media(min-width:801px){.v2:not(.folded){padding-left:max(6%,3.25rem)}}
+@media(max-width:365px){.readpane .readbar .back{min-width:2.1rem}.readpane .readbar .track{padding-left:0}}
 @media(max-width:800px){.presentation .top.compact{padding-inline:max(3.55rem,var(--space))}}
 @media(max-width:410px){
  .readbar .back span:not(.ico){display:none}
  .readbar .actions{gap:.42rem}
  .readbar .track{padding-left:.5rem}
  .top .lockup{width:4.85rem}
- .presentation.v1 .top{padding-left:1.6rem;padding-right:3rem}
+ .presentation.v1 .top{padding-left:3rem;padding-right:3rem}
  .v1 .top .lockup{width:4.3rem}
 }
 #lignesExtrait.suivi p{white-space:pre-wrap}

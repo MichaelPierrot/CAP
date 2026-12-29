@@ -11,7 +11,7 @@ execFileSync(process.execPath,['ui/assembler.mjs',fichier,'target/ui',adaptateur
 const projet='https://github.com/MichaelPierrot/CAP'
 const lien=(url,libelle)=>'<a target="_blank" rel="noopener noreferrer" href="'+projet+url+'">'+libelle+'</a>'
 const bandeau='<aside class="essai" aria-label="Démonstration"><span>12 échanges fictifs · Essayer « soleil »</span>'+lien('/issues/new?template=retour.yml','Retour requis après l’essai')+lien('/blob/main/LICENSE.md','Licence CAP 1.0')+lien('/tree/main','Sources')+'</aside>'
-const css='.essai{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.32rem 1.3rem;font:400 .94rem/1.35 var(--ui);padding:.75rem 3.5rem .75rem 1rem;min-height:3.4rem;flex:none;border-bottom:1px solid var(--line);text-align:center}.essai a{color:inherit;text-underline-offset:.2em}.essai span{font-weight:600}@media(max-width:570px){.essai{font-size:.83rem;gap:.28rem .7rem}.essai span{width:100%}}'
+const css='.essai{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.32rem 1.3rem;font:400 .94rem/1.35 var(--ui);padding:.75rem 3.5rem;min-height:3.4rem;flex:none;border-bottom:1px solid var(--line);text-align:center}.essai a{color:inherit;text-underline-offset:.2em}.essai span{font-weight:600}@media(max-width:570px){.essai{font-size:.83rem;gap:.28rem .7rem}.essai span{width:100%}}'
 let html=texte(fichier)
 const original=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1]
 const code=original.replace(/ajout\(details, 'p', 'ChatGPT[\s\S]*?(?=const barre = ajout\(liste, 'nav'\))/, "ajout(details, 'p', 'Conversation entièrement fictive. Aucune adresse d’origine ni information personnelle.');\n                    ")

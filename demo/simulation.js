@@ -11,14 +11,16 @@
         ['Énergie','La toiture de la médiathèque','Comment raconter la production d’énergie aux lecteurs ?','Comparer une journée de pluie et une journée de soleil sur le même graphique.'],
         ['Musique','Rencontre avec une luthière','Quelle question ouvrirait le reportage ?','Demander quel son produit le bois brut avant de devenir un instrument.'],
         ['Photographie','Reflets de pluie','Comment rendre une rue après la pluie ?','Cadrer les reflets au ras du sol et garder un bord de trottoir comme ligne de fuite.'],
-        ['Mer','Les carnets de la jetée','Que faut-il emporter pour cette sortie ?','Un carnet, des jumelles et une gourde. Attendre le départ des bateaux pour dessiner.'],
+        ['Mer','Les carnets de la jetée','Que faut-il emporter pour cette sortie ?','Un carnet, des jumelles et une gourde. Attendre le départ des bateaux pour dessiner.',
+            'Traduis en français.\n\nLa marea sube al amanecer.','La marée monte à l’aube.',
+            'Traduis en français.\n\nThe boats return at dusk.','Les bateaux rentrent au crépuscule.'],
         ['Sciences','Le ciel de décembre','Quelles observations mettre sur la carte ?','Tracer la position des étoiles observées à la même heure trois soirs de suite.'],
         ['Jardin','Un coin pour les pollinisateurs','Où placer les fleurs ?','Près du muret, dans le coin du jardin où le soleil arrive dès le matin.']
     ]
     const fils=cas.map(([domaine,titre,...textes],i)=>{
         const id='exemple-'+i, date=Date.UTC(2026,5,21-i,12)/1000
         const noeuds=textes.map((texte,j)=>{
-            const variante=j===4
+            const variante=i===0&&j===4
             const n={uid:'m'+j,source:'m'+j,parent:j?'m'+(variante?0:j-1):null,
                 actif:!variante,parties:[texte],pieces:[],date:date+j*60,role:variante||j%2?'assistant':'user'}
             if(i===0&&j===0){n.pieces=['Carnet.txt'];n.acces=[{position:0,genre:'texte',pages:0}]}

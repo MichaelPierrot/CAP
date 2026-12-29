@@ -1,5 +1,7 @@
 # CAP 0.3.1 b19 · Consultation locale depuis le Dock
 
+[English](DOCK.en.md)
+
 Cette construction macOS sur Apple Silicon ouvre uniquement la collection courante de lecture. Le produit installé et les autres constructions conservent leurs points d’entrée. Le dossier de travail, les empreintes des données et la collection restent en dehors du dépôt.
 
 ## Préparation

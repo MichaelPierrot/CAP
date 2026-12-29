@@ -40,7 +40,7 @@ apparence.onclick=()=>{
         if(rang===choixTheme)txt('alerteTheme','Apparence conservée dans cette fenêtre uniquement.')
     })
 }
-function cibleTheme(e:Event){return e.target instanceof Node&&apparence.contains(e.target)}
+function cibleTheme(e:Event){return e.target instanceof Node&&(apparence.contains(e.target)||e.target===el('langue'))}
 const heure=(s:string|null)=>s?new Date(s).toLocaleString('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'medium'})+' · Paris':'inconnue'
 const niveau=(n:number)=>n.toLocaleString('fr-FR',{maximumFractionDigits:1})
 const saisie=(id:string)=>el(id) as HTMLInputElement
@@ -321,11 +321,13 @@ function chercherLocal(champ:ChampLocal){
 }
 function consulterLocale(e:Entree,f:Notice){
     const n=++lecture
+    el('objetExtrait').setAttribute('data-libelle','')
     txt('titreExtrait','');txt('objetExtrait','Vérification de la fiche…')
     soumettre(['bibliotheque','fiche',f.id],()=>lecture===n&&page===e.cle,r=>{
         const fiche=r.resultat
         if(fiche.id!==f.id||fiche.revision!==f.revision||fiche.titre!==f.titre||typeof fiche.texte!=='string')throw Error()
         txt('titreExtrait',e.titre)
+        el('objetExtrait').removeAttribute('data-libelle')
         txt('objetExtrait',resume(e))
         ajout(el('lignesExtrait'),'p',fiche.texte)
     })
@@ -352,6 +354,8 @@ function changer(pageCible:string){
         el('extrait').classList.toggle('locale',!!entree.locale)
         txt('titreExtrait',entree.titre)
         txt('detailExtrait',etatEntree(entree))
+        if(entree.projet)el('objetExtrait').removeAttribute('data-libelle')
+        else el('objetExtrait').setAttribute('data-libelle','')
         txt('objetExtrait',entree.projet?.objet??'Registre des opérations')
         el('modifier').hidden=!entree.projet
         const lignes=el('lignesExtrait');lignes.replaceChildren()
@@ -725,7 +729,7 @@ async function enregistrerSuivi(){
 }
 if(suivi){
     el('copiesSuivi').hidden=false
-    txt('filtreProjet','Suivi local')
+    txt('filtreProjet','Suivi local');saisie('filtreProjet').value='Suivi local'
     txt('aideN','Créer une mission de suivi')
     txt('aideLocale','Les missions de suivi sont enregistrées sur cet appareil. Aucun travail ne démarre à la création.')
     txt('infoProjet','Suivi privé sur cet appareil. Aucune opération lancée.')
@@ -1194,7 +1198,7 @@ async function secours(action:'kit'|'choisir'|'tester'|'restaurer'){
         (!choix&&(!fichierChoisi||!/^[a-f0-9]{64}$/.test(h))))return
     const rang=sequence
     travail=true;controle=''
-    if(choix){fichierChoisi=false;txt('fichier','Aucun fichier');reference.value=''}
+    if(choix){fichierChoisi=false;el('fichier').setAttribute('data-libelle','');txt('fichier','Aucun fichier');reference.value=''}
     boutonsSecours()
     if(action==='tester')el('panneau').scrollTop=0
     diagnostic(choix?'Sélection du dossier…':action==='tester'?(hote.archive?'Lecture en mémoire…':'Vérification et restauration temporaire…'):'Confirmation sur cet appareil…')
@@ -1203,6 +1207,7 @@ async function secours(action:'kit'|'choisir'|'tester'|'restaurer'){
         if(choix){
             if(reponse===null){diagnostic('Sélection annulée. Aucun fichier retenu.');return}
             if(typeof reponse!=='string'||!reponse.toLowerCase().endsWith('.cap')||/[\\/:\x00-\x1f]/.test(reponse))throw Error()
+            el('fichier').removeAttribute('data-libelle')
             txt('fichier',reponse);fichierChoisi=true;diagnostic('Coller la référence du journal puis lancer le test.');return
         }
         if(typeof reponse!=='string')throw Error()
@@ -1250,7 +1255,7 @@ async function secours(action:'kit'|'choisir'|'tester'|'restaurer'){
 }
 function ouvrirSecours(origine:string){
     if(enCours||travail)return
-    controle='';fichierChoisi=false;reference.value='';txt('fichier','Aucun fichier')
+    controle='';fichierChoisi=false;reference.value='';el('fichier').setAttribute('data-libelle','');txt('fichier','Aucun fichier')
     diagnostic(hote.archive?'La vérification s’effectue en mémoire. Aucun fichier ne sera restauré.':'Le test utilise une copie temporaire. Les données restent en place.')
     boutonsSecours()
     derouler('assistant',origine,hote.archive?'Consulter une copie':'Récupérer un dossier','fermer',origine==='menu')
@@ -1276,7 +1281,7 @@ document.addEventListener('pointerdown',e=>{document.documentElement.removeAttri
 document.addEventListener('focusin',exterieur)
 document.addEventListener('keydown',e=>{
     if(e.defaultPrevented||e.metaKey||e.altKey||e.ctrlKey||e.isComposing||e.repeat)return
-    if(e.target===apparence&&['Enter',' '].includes(e.key))return
+    if((e.target===apparence||e.target===el('langue'))&&['Enter',' '].includes(e.key))return
     if(e.key==='Escape'&&urgence.open){e.preventDefault();urgence.open=false;return}
     if(travail)return
     if(e.key==='Tab'||e.key.startsWith('Arrow'))document.documentElement.setAttribute('data-tab','')

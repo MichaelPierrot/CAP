@@ -1,5 +1,7 @@
 # Modifier CAP
 
+[English](CONTRIBUTING.en.md)
+
 Les contributions au code original de CAP sont proposées sous la [licence CAP 1.0](LICENSE.md). Vérifier que les droits nécessaires sont disponibles et déclarer les éléments tiers séparément. Pour un [retour d’essai](https://github.com/MichaelPierrot/CAP/issues/new?template=retour.yml), une observation fictive ou une phrase sur le fonctionnement suffit.
 
 ## Préparer une modification

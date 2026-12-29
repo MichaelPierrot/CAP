@@ -1,5 +1,7 @@
 # CAP 0.3.4 · Bibliothèque locale
 
+[English](BIBLIOTHEQUE.en.md)
+
 ## Échanges · Consultation isolée
 
 La construction d’essai Mac s’obtient avec `CAP_ECHANGES=1` et le script `mac/build.sh`. Le lanceur vérifie le paquet et sa signature locale. Le programme exige ensuite `--echanges CHEMIN_ABSOLU SHA256_BASE` ou `--echanges CHEMIN_ABSOLU SHA256_BASE:SHA256_ANNEXES` pour ouvrir les pièces admises. Le contrôle du fichier local et l’ouverture de la transaction précèdent la lecture. Le paquet spécial refuse une ouverture ordinaire. Le mode de consultation ne fournit ni ordre de mission, ni préférences persistantes, ni chemin fourni par la page. Aucun accès réseau ou compte distant.

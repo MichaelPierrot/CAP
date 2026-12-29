@@ -13,7 +13,8 @@ export function page(apercu=false){
         .join('\n').replaceAll('--','—')
     const logo=source('../ui/signes/CAP-Palier.svg').replaceAll('#000000','currentColor')
     const local=apercu?source('missions.mjs').replace('export function missions','function missions')+'\nconst demo=missions()':'const demo=null'
-    const script=(local+'\n'+source('interface.js')).replace(/\r\n?/g,'\n')
+    const langue=source('../ui/langue.js')+'\ninstallerLangue('+JSON.stringify(JSON.parse(source('../ui/en.json')))+',true);\n'
+    const script=(langue+local+'\n'+source('interface.js')).replace(/\r\n?/g,'\n')
     if(/<\/script/i.test(script))throw Error('Script non intégrable')
     const hash=createHash('sha256').update(script).digest('base64')
     return source('interface.html').replace('{{LOGO}}',()=>logo).replace('/*POLICES*/',()=>polices)

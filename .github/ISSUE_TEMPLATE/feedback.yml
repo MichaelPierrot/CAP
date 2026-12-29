@@ -1,0 +1,34 @@
+name: Trial feedback in English
+description: Share a brief observation about the demo or local reader.
+title: "[Trial] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying CAP. One sentence is enough for the first response required by CAP License 1.0.
+        **The title and answers are public.** Use fictional examples only. Leave out personal conversations, names, addresses, screenshots, files, identifiers and technical logs. For security issues, read SECURITY.en.md.
+  - type: textarea
+    id: observation
+    attributes:
+      label: What happened when you tried CAP?
+      description: Tell us what worked or got in your way.
+      placeholder: I found both conversations about sunshine. It took me a moment to find the way back.
+    validations:
+      required: true
+  - type: dropdown
+    id: experience
+    attributes:
+      label: What did you try? (optional)
+      options:
+        - Browser demo
+        - Compare contributions
+        - Hand off to another AI
+        - Mobile layout
+        - Local reader
+        - Build and tests
+        - Other
+  - type: textarea
+    id: improvement
+    attributes:
+      label: Which improvement would help the most? (optional)
+      placeholder: One idea is enough.

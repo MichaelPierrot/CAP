@@ -21,8 +21,9 @@ button:active{opacity:.6}
 header{display:flex;align-items:center;justify-content:space-between;position:sticky;z-index:2;top:0;background:var(--fond);padding:calc(.7rem + env(safe-area-inset-top)) 0 .65rem;border-bottom:1px solid var(--ligne)}
 #marque{width:3.85rem}
 #marque svg{width:100%;height:auto;display:block}
+#langue{font-size:.92rem;font-weight:600}
 #theme{margin-right:-.6rem}
-#menu{margin-left:auto;margin-right:1rem}
+#menu{margin-left:auto;margin-right:.25rem}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.55;flex:none}
 #marque svg{stroke:none}
 #menu svg{width:14px}
@@ -73,6 +74,7 @@ footer button{text-decoration:underline;text-underline-offset:.2rem}
 <header>
 <button id="marque" aria-label="CAP · Sommaire">{{LOGO}}</button>
 <button id="menu" aria-controls="options" aria-expanded="false" hidden>Menu <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
+<button id="langue" lang="en" aria-label="Switch to English" aria-keyshortcuts="L">EN</button>
 <button id="theme" aria-label="Mode sombre" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path fill="currentColor" stroke="none" d="M12 2.7a9.3 9.3 0 0 0 0 18.6Z"/></svg></button>
 <nav id="options" hidden aria-label="Menu des missions">
 <button id="toutes">Sommaire</button><button id="attentes">À décider</button>

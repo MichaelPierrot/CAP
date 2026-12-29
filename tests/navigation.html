@@ -52,8 +52,8 @@ function repondre(w,{id,args}){
         const rep=args[1]==='bilan'?{total:2,partiels:1,retraits:3,date:'2026-01-02T09:00:00Z'}:
            args[1]==='domaines'?[['Mer',1],['Aube',1]]:
            args[1]==='liste'?{total:1,fils:[args[3]?{...f,cibles:['c'],extrait:'cœur'}:f]}:
-           {...f,source:'fictif',origine:'copie',courant:'b',noeuds:[node('a',null,'Question'),
-                node('b','a','La côte'),{...node('c','a','Mon cœur <img src=x>',false),position:4,longueur:4,
+           {...f,source:'fictif',origine:'copie',courant:'b',noeuds:[{...node('a',null,'La marea sube al amanecer.'),role:'user'},
+                node('b','a','La marée monte à l’aube.'),{...node('c','a','Mon cœur <img src=x>',false),position:4,longueur:4,
                     pieces:['Fiche.txt','Carte.pdf','Perdue.txt','Absente','Audio'],
                     acces:[{position:0,genre:'texte',pages:0},{position:1,genre:'pdf',pages:2},{position:2,genre:'texte',pages:0},{position:4,genre:'audio',pages:0}]}]}
         return w.capRetour(id,true,JSON.stringify(rep))
@@ -119,7 +119,7 @@ async function parcours(){
     const selecteurs='#messages,#urgence,#screen, .top, .menuLabel,.listTitle,.row, .mtitle, .home, .readbar,.readpane, .reading,.profile, .panelHead,.panelBody,#dropdown, .field,form,table, .tabs'
     const mauvais=tous(selecteurs).filter(e=>vue(e)&&e.scrollWidth>e.clientWidth+2)
     test(!mauvais.length,nom+' largeur '+mauvais.slice(0,3).map(e=>(e.id||e.className)+' '+e.scrollWidth+'/'+e.clientWidth))
-    const b=tous('.top button, .readbar button, #apparence').filter(vue).map(rect)
+    const b=tous('.top button, .readbar button, #apparence, #langue').filter(vue).map(rect)
     test(b.every((r,i)=>b.slice(i+1).every(o=>r.left>=o.right-1||r.right<=o.left+1||r.top>=o.bottom-1||r.bottom<=o.top+1)),nom+' chevauchement')
     if(vue(q('#dropdown'))&&!q('#dropdown.inline')){
       const r=rect(q('#dropdown')),a=rect(q('[aria-controls=dropdown]'))
@@ -129,6 +129,10 @@ async function parcours(){
  w.addEventListener('error',e=>erreurs.push([scenario,largeur,mode,n,e.message,e.lineno,e.colno].join(' ')))
  await d.fonts.ready
  test(q('#ouverture').innerText.trim()==='L’avenir a une mémoire.'&&!vue(q('#espace')),'ouverture')
+ clic('#langue')
+ test(d.documentElement.lang==='en'&&q('#purpose').textContent==='The future has a memory.'&&q('#langue').textContent==='FR','opening in English')
+ q('#langue').focus();cle('l')
+ test(d.documentElement.lang==='fr'&&q('#purpose').textContent==='L’avenir a une mémoire.','ouverture en français')
  if(scenario>=5){
     largeur=scenario===5?350:1090;cadre.width=largeur;cadre.height=650
     await attendre(()=>w.innerWidth===largeur)
@@ -140,6 +144,20 @@ async function parcours(){
         q('#pointSuivi').open=true;saisir('#responsableProjet','Lou');saisir('#decisionProjet','Retenir ce passage ?')
         saisir('#preuveProjet','Manuel · 2025 · p. 12');saisir('#passageProjet','Un <b>extrait</b>')
         clic('#apparence');finir();mesure('Édition sombre')
+        saisir('#nomProjet','Fermer');saisir('#passageProjet','Sommaire')
+        clic('#langue');finir()
+        test(q('#nomProjet').value==='Fermer'&&q('#passageProjet').value==='Sommaire','user text identical to interface labels')
+        saisir('#nomProjet','Atlas');saisir('#passageProjet','Un <b>extrait</b>')
+        test(q('#nomProjet').value==='Atlas'&&q('#passageProjet').value==='Un <b>extrait</b>'&&q('#pointSuivi').open&&vue(q('#brouillon'))&&theme,'English keeps draft, theme and open form')
+        q('#nomProjet').focus();cle('l');test(d.documentElement.lang==='en','typing in field')
+        q('#objetProjet').dispatchEvent(new w.KeyboardEvent('keydown',{key:'l',bubbles:true}))
+        test(d.documentElement.lang==='en','typing in textarea')
+        q('#langue').dispatchEvent(new w.KeyboardEvent('keydown',{key:'l',isComposing:true,bubbles:true}))
+        test(d.documentElement.lang==='en','input method composition')
+        const editable=d.createElement('span');editable.contentEditable='true';d.body.append(editable)
+        editable.dispatchEvent(new w.KeyboardEvent('keydown',{key:'l',bubbles:true}));editable.remove()
+        test(d.documentElement.lang==='en','contenteditable')
+        clic('#langue')
         test(theme&&q('#nomProjet').value==='Atlas'&&q('#pointSuivi').open,'formulaire conservé')
     }else{
         clic('#chercher');saisir('#filtre','extrait')
@@ -203,7 +221,14 @@ async function parcours(){
       await attendre(()=>q('.datation'))
       test(q('.datation').textContent.includes('Partiel'),'couverture partielle')
       clic('.row');await attendre(()=>q('.messageFil'));mesure('lecture échanges')
-      test(!q('details[open]')&&q('.fils').textContent.includes('La côte'),'branche courante')
+      test(!q('details[open]')&&q('.fils').textContent.includes('La marée monte à l’aube.'),'branche courante')
+      for(const langue of ['en','fr']){
+          clic('#langue');finir()
+          const messages=tous('.messageFil p')
+          test(d.documentElement.lang===langue&&messages.length===2&&messages[0].textContent==='La marea sube al amanecer.'&&messages[1].textContent==='La marée monte à l’aube.','original espagnol puis réponse française')
+          test(messages[0].getBoundingClientRect().top<messages[1].getBoundingClientRect().top&&messages.every(m=>m.getAttribute('translate')==='no'),'ordre et langue des messages')
+          test(tous('.messageFil h2')[1].textContent.startsWith(langue==='en'?'Answer':'Réponse'),'libellé de la réponse')
+      }
       clic('#chercher');saisir('#filtre','océan');saisir('#filtre','coeur')
       await attendre(()=>q('.msub'));clic('.row')
       await attendre(()=>q('mark'));mesure('variante')
@@ -323,6 +348,9 @@ async function parcours(){
     clic('#entrer');finir();cle(String(mode))
     test(fermer()&&tous('.row').length===30&&q('.row.recent .mtitle').textContent==='Dossier témoin','missions')
     mesure('Accueil')
+    clic('#langue');finir();mesure('Home')
+    test(q('.row.recent .mtitle').textContent==='Dossier témoin'&&q('#typeEtat').options[1].value==='Consultation'&&q('#typeEtat').options[1].textContent==='Read only','English keeps titles and filter values')
+    clic('#langue');finir()
     contraste('.mtitle','color',4.5);contraste('#apparence','color',3)
     q('#apparence').focus();cle('Enter')
     test(vue(q('#accueil'))&&fermer(),'aucune autre commande sur Entrée')

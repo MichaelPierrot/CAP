@@ -70,11 +70,13 @@ function fiche(id){
     texte('revision','Version '+m.revision)
     texte('reprise',m.suite)
     texte('legende',m.question?'Décision':'Suivi')
+    par('question').toggleAttribute('data-libelle',!!m.avis||!m.question)
     texte('question',m.avis?'Ton choix · '+m.avis:m.question||'Aucune commande réelle ne sera envoyée.')
     par('choix').replaceChildren()
     const proposer=(choix,principal=false)=>bouton(choix,()=>{
         par('choix').replaceChildren()
         texte('legende','Confirmer ce choix ?')
+        par('question').setAttribute('data-libelle','')
         texte('question',choix+' · '+m.titre+' · Version '+m.revision)
         bouton('Confirmer',()=>requete('/agir',{id,revision:m.revision,choix}),true)
         bouton('Annuler',()=>fiche(id))
@@ -88,7 +90,10 @@ function fiche(id){
     }
     if(m.etat==='En cours')proposer('Mettre en pause',true)
     if(['En pause','En cours','Pause à vérifier'].includes(m.etat))proposer('Demander l’arrêt')
-    if(m.etat.endsWith('à vérifier'))texte('question','Demande enregistrée. Son effet reste à vérifier.')
+    if(m.etat.endsWith('à vérifier')){
+        par('question').setAttribute('data-libelle','')
+        texte('question','Demande enregistrée. Son effet reste à vérifier.')
+    }
     vue('fiche','titre')
 }
 function interrompre(){
