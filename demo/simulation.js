@@ -32,6 +32,7 @@
     const termes=s=>mots(s).map(m=>m.mot)
     function reponse([canal,op,a,b,c]){
         if(canal!=='echanges')throw Error()
+        if(op==='bilan')return {date:Date.now(),total:fils.length,partiels:fils.filter(f=>f.partiel).length,retraits:0}
         if(op==='domaines')return [...new Set(fils.map(f=>f.domaine))].map(d=>[d,fils.filter(f=>f.domaine===d).length])
         if(op==='liste'){
             const q=termes(b),liste=[]

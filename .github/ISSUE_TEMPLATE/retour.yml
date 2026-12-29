@@ -21,6 +21,9 @@ body:
       label: Parcours essayé (facultatif)
       options:
         - Démonstration dans le navigateur
+        - Comparer les contributions
+        - Poursuivre avec une autre IA
+        - Format mobile
         - Lecteur local
         - Compilation et tests
         - Autre

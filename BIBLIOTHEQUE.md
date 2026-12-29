@@ -1,6 +1,6 @@
-# CAP 0.3.1 · Bibliothèque locale
+# CAP 0.3.4 · Bibliothèque locale
 
-## Échanges · Construction 18 en consultation isolée
+## Échanges · Consultation isolée
 
 La construction d’essai Mac s’obtient avec `CAP_ECHANGES=1` et le script `mac/build.sh`. Le lanceur vérifie le paquet et sa signature locale. Le programme exige ensuite `--echanges CHEMIN_ABSOLU SHA256_BASE` ou `--echanges CHEMIN_ABSOLU SHA256_BASE:SHA256_ANNEXES` pour ouvrir les pièces admises. Le contrôle du fichier local et l’ouverture de la transaction précèdent la lecture. Le paquet spécial refuse une ouverture ordinaire. Le mode de consultation ne fournit ni ordre de mission, ni préférences persistantes, ni chemin fourni par la page. Aucun accès réseau ou compte distant.
 
@@ -68,7 +68,7 @@ La réussite établit la cohérence de la copie avec les références fournies. 
 
 ## Catalogue de fiches
 
-Le catalogue est distinct du dossier opérationnel. Dans la fenêtre principale du paquet, le sommaire réunit les missions et les notices de la bibliothèque privée `Cap-Bibliotheque` du répertoire local des données de l’utilisateur. Le lecteur de sauvegardes `--lecture` ignore cette bibliothèque. Pour un essai sans pilote, lancer le binaire avec les deux seuls arguments `--bibliotheque /chemin/absolu/vers/Fiches`. Cette fenêtre ne mémorise rien, ne restaure rien et ne peut transmettre aucun ordre. Le refus à l’ouverture exige de vérifier la base et ses repères.
+Le catalogue est distinct du dossier opérationnel. Dans la fenêtre principale du paquet, le sommaire réunit les missions et les notices de la bibliothèque privée `Cap-Demo-Bibliotheque` du répertoire local des données de l’utilisateur. Le lecteur de sauvegardes `--lecture` ignore cette bibliothèque. Pour un essai sans pilote, lancer le binaire avec les deux seuls arguments `--bibliotheque /chemin/absolu/vers/Fiches`. Cette fenêtre ne mémorise rien, ne restaure rien et ne peut transmettre aucun ordre. Le refus à l’ouverture exige de vérifier la base et ses repères.
 
 ## Parcours
 

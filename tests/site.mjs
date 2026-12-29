@@ -5,17 +5,31 @@ import {execFileSync} from 'node:child_process'
 import {mkdtempSync} from 'node:fs'
 const texte=p=>lire(p,'utf8')
 const dossier=mkdtempSync('target/verification-site-')
+execFileSync(process.execPath,['demo/construire.mjs',dossier+'/autonome.html'])
+exiger.deepEqual(lire(dossier+'/autonome.html'),lire('demo/Essayer-CAP.html'))
+execFileSync(process.execPath,['demo/apercus.mjs',dossier])
+const apercus=['intervenants','poursuivre','mobile']
+for(const nom of apercus)exiger.deepEqual(lire(dossier+'/'+nom+'.html'),lire('docs/'+nom+'.html'))
 execFileSync(process.execPath,['demo/web.mjs',dossier+'/essai.html'])
 exiger.deepEqual(lire(dossier+'/essai.html'),lire('docs/essai.html'))
-for(const f of ['index','retour','essai']){
+for(const f of ['index','retour','essai',...apercus]){
     const s=texte('docs/'+f+'.html')
     exiger.match(s,/content="no-referrer"/)
     exiger.match(s,/default-src 'none'/)
     exiger.match(s,/form-action 'none'/)
     const brouillon='<form id="brouillon" hidden autocomplete="off">'
     if(f==='essai')exiger.ok(s.includes(brouillon))
-    exiger.doesNotMatch(f==='essai'?s.replace(brouillon,''):s,/<form\b|<iframe\b|\/edit\b|responseDestination|sendBeacon|localStorage|indexedDB|XMLHttpRequest|fetch\(/i)
-    if(f!=='essai')exiger.doesNotMatch(s,/<script\b/i)
+    const corps=f==='essai'?s.replace(brouillon,''):s
+    exiger.doesNotMatch(corps,/<form\b|<iframe\b|\/edit\b|responseDestination|sendBeacon|localStorage|indexedDB|XMLHttpRequest/i)
+    if(f==='mobile'){
+        // Le même script sert au banc local. L’aperçu autonome interdit les connexions.
+        exiger.match(s,/connect-src 'none'/)
+        exiger.match(s,/const demo=missions\(\)/)
+        const js=s.match(/<script>([\s\S]*?)<\/script>/)[1]
+        const hash=createHash('sha256').update(js.replace(/\r\n?/g,'\n')).digest('base64')
+        exiger.ok(s.includes("script-src 'sha256-"+hash+"'"))
+    }else exiger.doesNotMatch(s,/fetch\(/i)
+    if(f!=='essai'&&f!=='mobile')exiger.doesNotMatch(s,/<script\b/i)
     for(const [,attr,chemin] of s.matchAll(/\b(href|src|poster)="([^"]+)"/g)){
         if(chemin.startsWith('https://')){
             exiger.equal(attr,'href')
@@ -30,6 +44,11 @@ for(const f of ['index','retour','essai']){
     }
 }
 const essai=texte('docs/essai.html')
+exiger.match(essai,/id="apparence"/)
+exiger.match(essai,/Ce bilan recompte les échanges fictifs/)
+exiger.match(texte('docs/intervenants.html'),/4 contributions · 5 traces/)
+exiger.match(texte('docs/poursuivre.html'),/Écart à vérifier/)
+for(const nom of apercus)exiger.ok(texte('docs/index.html').includes('href="'+nom+'.html"'))
 const code=essai.match(/<script type="module">([\s\S]*?)<\/script>/)[1]
 const somme=createHash('sha256').update(code.replace(/\r\n?/g,'\n')).digest('base64')
 exiger.ok(essai.includes("script-src 'sha256-"+somme+"'"))

@@ -27,7 +27,27 @@ function installerEchanges(){
     el('bibliotheque').replaceChildren()
     ajout(el('bibliotheque'),'p','Les exercices, diagnostics et validations sont conservés à part. Leur contenu est exclu de la recherche.')
     ajout(el('bibliotheque'),'p','Les anciens projets, leurs consignes et leurs pièces restent à leur emplacement. Seul l’inventaire privé les référence.')
-    el('infoLocale').onclick=()=>derouler('bibliotheque','menu','Archives','fermer',true)
+    const bilan=ajout(el('bibliotheque'),'p','')
+    bilan.setAttribute('role','status')
+    let controle=0
+    async function verifier(){
+        const demande=++controle
+        bilan.textContent='Vérification locale…'
+        try{
+            const r=JSON.parse(await envoyer(['echanges','bilan'])||'null')
+            if(demande!==controle)return
+            const date=new Date(r.date)
+            if(!Number.isFinite(date.getTime())||![r.total,r.partiels,r.retraits].every(n=>Number.isSafeInteger(n)&&n>=0)||r.partiels>r.total)throw Error()
+            bilan.textContent='Dernier comptage local le '+date.toLocaleString('fr-FR')+' · Échanges '+r.total+' · Partiels '+r.partiels+' · Retraits '+r.retraits+'. Couverture distante non vérifiée.'
+        }catch{
+            if(demande===controle)bilan.textContent='Copie indisponible. Couverture non vérifiée.'
+        }
+    }
+    action(el('bibliotheque'),'Actualiser le bilan',verifier)
+    el('infoLocale').onclick=()=>{
+        derouler('bibliotheque','menu','Archives','fermer',true)
+        if(menu==='bibliotheque')void verifier()
+    }
     champ.placeholder='Rechercher dans tous les échanges'
     champ.setAttribute('aria-label',champ.placeholder);el('chercher').setAttribute('aria-label',champ.placeholder)
     el('entrer').setAttribute('aria-label','CAP · Ouvrir le sommaire')

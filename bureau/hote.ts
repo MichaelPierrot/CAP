@@ -1,7 +1,7 @@
 // Adaptateur IPC commun. Une seule réponse par appel, chemins conservés par Rust.
 interface Window {
     readonly ipc:{postMessage(message:string):void}
-    readonly capConfiguration:Pick<HoteCap,'archive'|'dernier'|'bibliotheque'|'seule'|'libelles'|'echanges'>
+    readonly capConfiguration:Pick<HoteCap,'archive'|'memoriserApparence'|'sombre'|'suivi'|'dernier'|'bibliotheque'|'seule'|'libelles'|'echanges'>
     capDialogue:(id:number,ouvert:boolean)=>void
     capRetour:(id:number,succes:boolean,texte:string|null)=>void
 }
@@ -22,12 +22,12 @@ window.capRetour=(id,succes,texte)=>{
     if(succes&&(typeof texte==='string'||texte===null))a.ok(texte)
     else a.ko()
 }
-function transmettre(args:MessageCap|['accueil','retenir',string]){
+function transmettre(args:MessageCap|['accueil','retenir'|'apparence',string]){
     return new Promise<string|null>((ok,ko)=>{
         if(numeroAppel>=0xffffffff)throw Error('Ferme puis rouvre Cap.')
         const id=++numeroAppel
         const texte=JSON.stringify({id,args})
-        if(new TextEncoder().encode(texte).length>1024)throw Error('Message trop long')
+        if(new TextEncoder().encode(texte).length>(args[0]==='suivi'?32768:1024))throw Error('Message trop long')
         const delai=args[0]==='secours'?65000:15000
         attentes.set(id,{ok,ko:()=>ko(Error('Opération non confirmée')),delai})
         window.capDialogue(id,false)
@@ -40,6 +40,8 @@ const adaptateur:HoteCap={
     protocole:1,cible:Object.freeze({mission:'demo',generation:1}),
     archive:configuration.archive,dernier:configuration.dernier,bibliotheque:configuration.bibliotheque,seule:configuration.seule,
     libelles:configuration.libelles,echanges:configuration.echanges,
+    sombre:configuration.sombre,suivi:configuration.suivi,
+    apparence:configuration.memoriserApparence?async sombre=>{await transmettre(['accueil','apparence',sombre?'sombre':'clair'])}:undefined,
     retenir:async cle=>{await transmettre(['accueil','retenir',cle])},
     envoyer:transmettre,
     compatible:a=>!configuration.archive&&a==='aarch64',

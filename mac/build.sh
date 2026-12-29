@@ -33,10 +33,10 @@ if printf '%s\n' "$liens" | grep -iq sqlite; then
     exit 1
 fi
 options=hote-mac
-identifiant=local.cap.bureau
+identifiant=local.cap.demo.bureau.b24
 if test "${CAP_ECHANGES:-0}" = 1; then
     options=hote-mac,essai-echanges
-    identifiant=local.cap.echanges.b18
+    identifiant=local.cap.demo.echanges.b24
 fi
 cargo build --target-dir "$sortie" --offline --locked --release -p cap-bureau --features "$options" --bin cap-bureau
 cp "$sortie/release/cap-bureau" "$dest/Contents/MacOS/Cap"
@@ -52,7 +52,7 @@ cat > "$dest/Contents/Info.plist" <<PLIST
 <key>CFBundleIdentifier</key><string>$identifiant</string>
 <key>CFBundleExecutable</key><string>Cap</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>18</string>
+<key>CFBundleVersion</key><string>24</string>
 <key>CFBundleShortVersionString</key><string>$version</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

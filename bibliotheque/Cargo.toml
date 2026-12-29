@@ -1,6 +1,6 @@
 [package]
 name = "cap-bibliotheque"
-version = "0.3.1"
+version = "0.3.4"
 edition = "2024"
 publish = false
 license-file = "../LICENSE.md"
@@ -10,7 +10,7 @@ description = "Collecte locale et recherche dans les fiches admises de CAP"
 base64 = "0.23.1"
 cap-systeme = { path = "../systeme" }
 cap-coeur = { path = "../coeur", default-features = false }
-rusqlite.workspace = true
+rusqlite = { workspace = true, features = ["backup"] }
 ignore = "0.4.35"
 tempfile = "3.27.0"
 sha2 = { version = "0.11.3", default-features = false }

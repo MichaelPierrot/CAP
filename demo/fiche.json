@@ -1,0 +1,21 @@
+{
+  "repere_essai": "essai-rivage",
+  "auteur_declare": {
+    "fournisseur": "SpaceXSI",
+    "application": "Grok Bot",
+    "modele": null,
+    "nom": "Grok Bot",
+    "role": "Relecture documentaire"
+  },
+  "resultat": "Le changement de nom du cap reste à vérifier. Les deux cartes nécessaires à la comparaison manquent au dossier.",
+  "references": [
+    "Notice 12"
+  ],
+  "pieces_absentes": [
+    "Notice 12, texte intégral",
+    "Carte de 1932",
+    "Carte de 1961"
+  ],
+  "suite": "Réunir les cartes et la notice. Relever le nom du cap sur chaque édition et indiquer le numéro de la planche.",
+  "couverture": "partielle"
+}

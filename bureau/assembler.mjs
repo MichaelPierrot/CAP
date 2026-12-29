@@ -16,7 +16,7 @@ mkdirSync(sortie,{recursive:true})
 const etape=mkdtempSync(join(sortie,'ui-'))
 lancer(process.execPath,'node_modules/typescript/bin/tsc','--project','tsconfig.json','--outDir',etape)
 lancer('cargo','build','--release','--offline','--locked','-p','cap-bureau','--target-dir',sortie)
-lancer(process.execPath,'ui/assembler.mjs',join(etape,'index.html'),etape,join(etape,'bureau/hote.js'),'0.3.1')
+lancer(process.execPath,'ui/assembler.mjs',join(etape,'index.html'),etape,join(etape,'bureau/hote.js'),'0.3.4')
 const exe=process.platform==='win32'?'cap-bureau.exe':'cap-bureau'
 mkdirSync(resolve(cible,'..'),{recursive:true})
 mkdirSync(cible)

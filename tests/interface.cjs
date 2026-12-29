@@ -20,7 +20,7 @@ function env(x=base,autreHote,accueil=false){
   field('installer').disabled=true
   const minuteries=new Map()
   let numero=0
-  const contexte={TextEncoder,queueMicrotask,setTimeout(fn,ms){minuteries.set(++numero,{fn,ms});return numero},clearTimeout(n){minuteries.delete(n)},document:{getElementById:field,createElement:elem,documentElement:{clientWidth:1090},body:elem(),addEventListener(){}},window:{innerHeight:790,addEventListener(){}},
+  const contexte={crypto:require('node:crypto').webcrypto,TextEncoder,queueMicrotask,setTimeout(fn,ms){minuteries.set(++numero,{fn,ms});return numero},clearTimeout(n){minuteries.delete(n)},document:{getElementById:field,createElement:elem,documentElement:{...elem(),hasAttribute(n){return n in this},clientWidth:1090},body:elem(),addEventListener(){}},window:{innerHeight:790,addEventListener(){}},
   }
   const reponse=(args,y)=>args[0]==='secours'&&['choisir','kit'].includes(args[1])?y:JSON.stringify(y)
   if(autreHote){
@@ -313,11 +313,13 @@ test('Recherche vide de résultats, l’arrêt du dossier ouvert reste accessibl
  assert.equal(a.field('espace').hidden,false)
  stop(a);assert.equal(arrets(a),1)
 })
-test('Interface commune hors ligne, polices locales et fond blanc',()=>{
+test('Interface commune hors ligne, polices locales et choix manuel clair et sombre',()=>{
  const css=html?html.match(/<style>([\s\S]*?)<\/style>/)[1]:fs.readFileSync('ui/style.css','utf8')
  assert.doesNotMatch(commun,/webkit|Apple Silicon|macOS|\.messageHandlers/)
  assert.doesNotMatch(css,/apple-system|BlinkMacSystemFont|url\(https?:/)
- assert.match(css,/--fond:#fff(?:fff)?[;}]/i)
+ assert.match(css,/--fond:light-dark\(#fff,#000\);--encre:light-dark\(#000,#fff\);color-scheme:light/i)
+ assert.match(css,/:root\[data-sombre\]\{color-scheme:dark\}/)
+ assert.doesNotMatch(css,/prefers-color-scheme|filter:\s*invert/)
  assert.match(css,/Libre Baskerville/)
  assert.match(css,/Source Sans 3/)
  if(html){
@@ -688,4 +690,136 @@ test('Sommaire · un libellé ne peut jamais authentifier un autre titre source'
  await attendre()
  assert.match(a.field('couvertureLocale').textContent,/indisponible/)
  assert.equal(a.field('lignesExtrait').children.length,0)
+})
+const durable={...hoteTest,cible:{mission:'demo',generation:1},suivi:true}
+async function suiviLocal(liste=[],options={}){
+ const a=env(plusieurs,{...durable,...options},true)
+ assert.deepEqual([...a.messages[1].args],['suivi','liste'])
+ a.messages[1].ok(liste);await attendre()
+ return a
+}
+const soumettre=f=>f('brouillon').onsubmit({preventDefault(){}})
+const recuLocal=m=>({fiche:JSON.parse(m.args[2]),date:'2026-01-03T09:30:00Z',sceau:'1'.repeat(64)})
+test('Apparence manuelle, sans modification des alertes ni du formulaire',async()=>{
+ const choix=[]
+ const a=await suiviLocal([],{apparence:async s=>{choix.push(s);if(s)throw Error()}})
+ const f=a.field
+ f('menu').onclick();f('ajouter').onclick();f('nomProjet').value='Atlas'
+ f('alerte').textContent='Arrêt non confirmé'
+ f('apparence').onclick();await attendre()
+ assert.equal(f('apparence')['aria-pressed'],'true')
+ assert.match(f('alerteTheme').textContent,/fenêtre/)
+ assert.equal(f('alerte').textContent,'Arrêt non confirmé')
+ f('apparence').onclick();await attendre()
+ assert.deepEqual(choix,[true,false]);assert.equal(f('alerteTheme').textContent,'')
+ assert.equal(f('nomProjet').value,'Atlas');assert.equal(a.messages.length,2)
+})
+test('Suivi local après réouverture, sans commande, conflit sans perte de saisie',async()=>{
+ const a=await suiviLocal(),f=a.field
+ f('menu').onclick();f('ajouter').onclick();f('nomProjet').value='Atlas'
+ f('objetProjet').value='Comparer';f('passageProjet').value='Ligne 1\nLigne 2'
+ const promesse=soumettre(f);soumettre(f)
+ assert.equal(a.messages.length,3)
+ const m=a.messages[2],r=recuLocal(m)
+ assert.deepEqual([...m.args].slice(0,2),['suivi','enregistrer'])
+ assert.equal(r.fiche.revision,1);m.ok(r);await promesse
+ assert.equal(f('titreExtrait').textContent,'Atlas')
+ const b=await suiviLocal([r],{dernier:'suivi/'+r.fiche.id,sombre:true}),g=b.field
+ assert.equal(g('apparence')['aria-pressed'],'true')
+ g('catalogue').children[0].onclick()
+ assert.equal(g('titreExtrait').textContent,'Atlas');assert.equal(g('commandes').hidden,true)
+ g('pause').onclick();stop(b);assert.equal(b.messages.length,2)
+ g('modifier').onclick();assert.equal(g('passageProjet').value,'Ligne 1\nLigne 2')
+ g('resultatProjet').value='Ajout'
+ const suite=soumettre(g),v2=recuLocal(b.messages[2]).fiche
+ assert.equal(v2.id,r.fiche.id);assert.equal(v2.parent,r.sceau);assert.equal(v2.revision,2)
+ b.messages[2].ok({conflit:true});await suite
+ assert.match(g('erreurSuivi').textContent,/autre version/)
+ assert.equal(g('resultatProjet').value,'Ajout');assert.equal(b.messages.length,3)
+})
+test('Reçu incohérent ou absent, aucun succès ni renvoi spontané',async()=>{
+ for(const erreur of [true,false]){
+  const a=await suiviLocal(),f=a.field
+  f('menu').onclick();f('ajouter').onclick();f('nomProjet').value='Atlas';f('objetProjet').value='Comparer'
+  const p=soumettre(f),m=a.messages[2],r=recuLocal(m)
+  r.fiche.objet='Altéré'
+  if(erreur)m.ko(Error());else m.ok(r)
+  await p;await attendre()
+  assert.match(f('erreurSuivi').textContent,/non confirmé/)
+  assert.equal(f('objetProjet').value,'Comparer');assert.equal(a.messages.length,3)
+ }
+})
+test('Archive sans commande de suivi même si le drapeau est activé',async()=>{
+ const a=env(plusieurs,{...durable,archive:true},true);await attendre()
+ a.field('ajouter').onclick();a.field('apparence').onclick()
+ assert.equal(a.messages.length,1)
+})
+test('Accusé perdu puis réconciliation par lecture, sans seconde création',async()=>{
+ const a=await suiviLocal(),f=a.field
+ f('menu').onclick();f('ajouter').onclick();f('nomProjet').value='Atlas';f('objetProjet').value='Comparer'
+ const p=soumettre(f),m=a.messages[2],r=recuLocal(m)
+ m.ko(Error());await p;await soumettre(f);assert.equal(a.messages.length,3)
+ f('fermer').onclick();f('actualiser').onclick()
+ const liste=a.messages.find((x,i)=>i>2&&x.args[0]==='suivi')
+ liste.ok([r]);await attendre()
+ f('menu').onclick();f('ajouter').onclick();assert.equal(f('nomProjet').value,'')
+ assert.equal(a.messages.filter(x=>x.args[1]==='enregistrer').length,1)
+})
+test('Copies du suivi sans chemin libre, référence exacte et clic unique',async()=>{
+ const a=await suiviLocal(),f=a.field
+ f('menu').onclick();f('copiesSuivi').onclick()
+ const p=f('sauverSuivi').onclick();f('sauverSuivi').onclick()
+ assert.equal(a.messages.length,3);assert.deepEqual([...a.messages[2].args],['suivi','sauvegarder'])
+ const r={reference:'1'.repeat(64),capture:'2026-01-03T08:30:00Z',fiches:1,revisions:2,etat:'capture',durable:true}
+ a.messages[2].ok(r);await p
+ assert.equal(f('cleCopie').value,r.reference)
+ f('cleCopie').value='../';await f('restaurerSuivi').onclick();assert.equal(a.messages.length,3)
+ f('cleCopie').value=r.reference
+ const q=f('restaurerSuivi').onclick()
+ assert.deepEqual([...a.messages[3].args],['suivi','restaurer',r.reference])
+ a.messages[3].ok({...r,etat:'anterieure'});await q
+ assert.match(f('etatCopie').textContent,/antérieure/)
+ const b=f('restaurerSuivi').onclick();a.messages[4].ok({...r,etat:'identique',reference:'a'.repeat(64)});await b
+ assert.match(f('etatCopie').textContent,/non confirmée/)
+})
+test('Décision sur la version lue, conflits et incertitude sans répétition',async()=>{
+ for(const mode of ['conflit','incoherent','succes']){
+  const a=await suiviLocal(),f=a.field
+  f('menu').onclick();f('ajouter').onclick();f('nomProjet').value='Atlas';f('objetProjet').value='Comparer'
+  f('decisionProjet').value='Retenir cette édition ?'
+  const p=soumettre(f),m=a.messages[2],r=recuLocal(m)
+  m.ok(r);await p
+  assert.equal(f('aDecider').hidden,false)
+  f('retour').onclick();f('menu').onclick();f('aDecider').onclick()
+  assert.equal(f('arbitrages').children.length,1);f('arbitrages').children[0].onclick()
+  const cadre=f('lignesExtrait').children.find(e=>e.className==='choixDecision')
+  const champ=cadre.children[1].children[0],choix=cadre.children[3].children
+  assert.equal(choix.length,4)
+  champ.value='   ';choix[2].onclick();assert.equal(a.messages.length,3)
+  champ.value='Dossier Atlas'
+  const promesse=choix[2].onclick();choix[0].onclick()
+  assert.equal(a.messages.length,4)
+  const ordre=a.messages[3],retour=recuLocal(ordre)
+  assert.deepEqual([...ordre.args].slice(0,2),['suivi','enregistrer'])
+  assert.deepEqual(retour.fiche.arbitrage,{choix:'corriger',auteur:'Utilisateur local',cible:r.sceau,destination:champ.value})
+  retour.sceau='2'.repeat(64)
+  if(mode==='incoherent')retour.fiche.arbitrage.choix='accepter'
+  ordre.ok(mode==='conflit'?{conflit:true}:retour)
+  await promesse
+  assert.equal(f('aDecider').hidden,mode==='succes')
+  if(mode==='incoherent'){
+    assert.match(f('alerteSuivi').textContent,/non confirmé/)
+    choix[2].onclick();assert.equal(a.messages.length,4)
+  }else if(mode==='conflit')assert.match(f('alerteSuivi').textContent,/dépassée/)
+  else{
+    choix[1].onclick();assert.equal(a.messages.length,4)
+    assert.equal(f('commandes').hidden,true)
+    f('modifier').onclick();f('resultatProjet').value='Nouveau'
+    const suite=soumettre(f),rev=recuLocal(a.messages[4])
+    assert.equal(rev.fiche.arbitrage,undefined)
+    assert.equal(rev.fiche.parent,retour.sceau)
+    rev.sceau='3'.repeat(64);a.messages[4].ok(rev);await suite
+    assert.equal(f('aDecider').hidden,false)
+  }
+ }
 })

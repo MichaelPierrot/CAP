@@ -4,8 +4,10 @@
 pub mod catalogue;
 pub mod depot;
 pub mod echanges;
+pub mod intervenants;
 #[cfg(feature = "moteur-tantivy")]
 pub mod recherche;
+pub mod suivi;
 
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;

@@ -27,12 +27,51 @@ pub fn maintenant() -> u64 {
         .unwrap_or_default()
         .as_secs()
 }
+fn temporaire(dir: &Path, instant: u64) -> Resultat<(PathBuf, File)> {
+    // Réserver une série de noms par appel, même à horloge identique.
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static SERIE: AtomicUsize = AtomicUsize::new(0);
+    reserver(dir, instant, SERIE.fetch_add(1, Ordering::Relaxed))
+}
+fn reserver(dir: &Path, instant: u64, serie: usize) -> Resultat<(PathBuf, File)> {
+    // Réserver seulement un nom libre. AlreadyExists reste réservé à la cible.
+    for tentative in 0..16 {
+        let tmp = dir.join(format!(
+            ".cap-{}-{instant}-{serie}-{tentative}",
+            std::process::id()
+        ));
+        match creer_fichier(&tmp) {
+            Ok(f) => return Ok((tmp, f)),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e),
+        }
+    }
+    Err(Error::other("Aucun nom temporaire disponible"))
+}
+#[test]
+fn collision_temporaire_distincte_de_la_publication() {
+    let t = tempfile::tempdir().unwrap();
+    let (ancien, mut a) = reserver(t.path(), 42, usize::MAX).unwrap();
+    a.write_all(b"premier").unwrap();
+    let (autre, _) = reserver(t.path(), 42, usize::MAX).unwrap();
+    assert_ne!(ancien, autre);
+    for _ in 2..16 {
+        reserver(t.path(), 42, usize::MAX).unwrap();
+    }
+    assert_eq!(
+        reserver(t.path(), 42, usize::MAX).unwrap_err().kind(),
+        std::io::ErrorKind::Other
+    );
+    for _ in 0..32 {
+        temporaire(t.path(), 42).unwrap();
+    }
+    assert_eq!(lire(&ancien).unwrap(), "premier");
+}
 /// La publication exclusive rend visible un fichier complet sans écraser un premier auteur.
 /// Une interruption peut laisser un temporaire sans valeur de constat.
 pub fn inscrire(path: &Path, contenu: &str) -> Resultat<()> {
     let dir = path.parent().ok_or_else(|| Error::other("Parent absent"))?;
-    let tmp = dir.join(format!(".cap-{}-{}", std::process::id(), continu()));
-    let mut f = creer_fichier(&tmp)?;
+    let (tmp, mut f) = temporaire(dir, continu())?;
     let resultat = (|| {
         f.write_all(contenu.as_bytes())?;
         f.sync_all()?;

@@ -13,8 +13,8 @@ import subprocess
 import tempfile
 import zipfile
 
-VERSION = "0.3.1"
-CONSTRUCTION = "18"
+VERSION = "0.3.4"
+CONSTRUCTION = "24"
 RACINE = "Cap-Secours-" + VERSION
 PREFIXE = "Cap-" + VERSION + "-Secours-"
 REPO = Path(__file__).resolve().parents[1]
@@ -234,7 +234,7 @@ def initialiser(app, sortie, commit):
 def renouveler(archive, reference, dossier, commit, sortie):
     with kit_verifie(archive, reference, dossier, commit) as (kit, bilan):
         travail = kit.parent
-        app = Path.home() / "Library/Application Support/Cap/Builds" / (VERSION + "-b" + CONSTRUCTION) / "Cap.app"
+        app = Path.home() / "Library/Application Support/Cap-Demo/Builds" / (VERSION + "-b" + CONSTRUCTION) / "Cap.app"
         binaire = valider_app(app)
         commande("diff", "-qr", kit / "Cap.app", app)
         (kit / "Dossier.cap").rename(travail / "precedent.cap")

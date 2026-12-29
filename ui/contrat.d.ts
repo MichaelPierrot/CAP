@@ -2,7 +2,10 @@
 // Aucun chemin, accès fichier ou lancement arbitraire depuis le document.
 type OrdreCap='pause'|'reprendre'|'arreter'|'lire'
 type MessageCap=
-    | ['echanges','domaines']
+    | ['suivi','liste'|'sauvegarder']
+    | ['suivi','restaurer',string]
+    | ['suivi','enregistrer',string]
+    | ['echanges','domaines'|'bilan']
     | ['echanges','ouvrir',string,string,string,string]
     | ['echanges','liste'|'lire',string,string,string]
     | ['bibliotheque','liste']
@@ -21,6 +24,10 @@ interface HoteCap {
     readonly seule?:boolean
     readonly echanges?:boolean
     readonly libelles?:readonly [id:string,original:string,affichage:string][]|null
+    readonly memoriserApparence?:boolean
+    readonly sombre?:boolean
+    readonly suivi?:boolean
+    apparence?(sombre:boolean):Promise<void>
     readonly dernier?:string|null
     retenir?(cle:string):Promise<void>
     envoyer(message:MessageCap):Promise<string|null>

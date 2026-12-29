@@ -3,6 +3,8 @@
 pub const PROTOCOLE: u32 = 1;
 pub mod accord;
 pub mod bilan;
+pub mod branches;
+pub mod contributions;
 pub mod document;
 pub mod mission;
 pub mod observations;

@@ -1,6 +1,8 @@
 //! Instantané local indépendant du catalogue et des missions.
 //! Un nœud conserve son parent même sans texte communicable.
+mod actualisation;
 use crate::catalogue::{identifiant, plier};
+pub use actualisation::{actualiser, empreintes};
 use cap_coeur::empreinte;
 use rusqlite::{Connection, OpenFlags, params};
 use serde::{Deserialize, Serialize};
@@ -32,10 +34,13 @@ fn sans_annexe(db: &Path) -> R<()> {
     Ok(())
 }
 // Hachage par blocs, y compris lors de la copie vers une nouvelle génération.
-fn controler(db: &Path, sha: &str, mut sortie: impl Write) -> R<()> {
+fn controler(db: &Path, sha: &str, sortie: impl Write) -> R<()> {
+    exiger(calculer(db, sortie)? == sha)
+}
+fn calculer(db: &Path, mut sortie: impl Write) -> R<String> {
     fichier(db)?;
     sans_annexe(db)?;
-    let mut source = fs::File::open(db)?;
+    let (mut source, _) = cap_systeme::ouvrir_fichier(db)?;
     let mut calcul = Sha256::new();
     let mut total = 0u64;
     let mut bloc = [0u8; 65536];
@@ -54,7 +59,8 @@ fn controler(db: &Path, sha: &str, mut sortie: impl Write) -> R<()> {
         use std::fmt::Write as _;
         write!(hex, "{octet:02x}")?;
     }
-    exiger(total > 0 && hex == sha)
+    exiger(total > 0)?;
+    Ok(hex)
 }
 
 type R<T> = Result<T, Box<dyn std::error::Error + Send + Sync>>;
@@ -432,6 +438,7 @@ fn publier(
     t.execute_batch("PRAGMA max_page_count=131072;")?;
     t.execute("INSERT INTO lot VALUES (?,1)", [attendu])?;
     for f in lot {
+        exiger(!actualisation::interdit(&t, &f.source)?)?;
         let actifs = valider(f)?;
         let fid = id();
         t.execute(
@@ -493,7 +500,15 @@ pub fn ouvrir(db: &Path) -> R<Connection> {
         "PRAGMA temp_store=MEMORY; PRAGMA query_only=ON; PRAGMA trusted_schema=OFF; BEGIN;",
     )?;
     let nb: i64 = c.query_row("SELECT count(*) FROM fil", [], |r| r.get(0))?;
-    exiger((1..=MAX_FILS as i64).contains(&nb))?;
+    exiger(
+        (1..=MAX_FILS as i64).contains(&nb)
+            || (nb == 0
+                && c.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM lot WHERE empreinte GLOB 'retrait/*')",
+                    [],
+                    |r| r.get(0),
+                )?),
+    )?;
     Ok(c)
 }
 fn mots(s: &str) -> R<String> {
@@ -693,6 +708,7 @@ fn lire(c: &Connection, id: &str, cible: &str, q: &str) -> R<Value> {
 pub fn consulter(c: &Connection, args: &[&str]) -> R<Value> {
     match args {
         ["echanges", "domaines"] => sommaire(c),
+        ["echanges", "bilan"] => actualisation::bilan(c),
         ["echanges", "liste", d, q, p] => liste(c, d, q, p.parse()?),
         ["echanges", "lire", id, cible, q] => lire(c, id, cible, q),
         _ => Err("Commande de consultation inconnue".into()),

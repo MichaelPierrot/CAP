@@ -22,6 +22,25 @@ const txt=(id:string,v:string)=>{el(id).textContent=v}
 const ajout=(parent:HTMLElement,tag:string,v='')=>{
     const a=document.createElement(tag);a.textContent=v;parent.append(a);return a
 }
+// Un seul bouton, y compris à l’ouverture. Aucun lien avec les préférences système.
+const apparence=bouton('apparence')
+let sombre=hote.sombre===true
+function peindre(){
+    if(sombre)document.documentElement.setAttribute('data-sombre','')
+    else if(document.documentElement.hasAttribute?.('data-sombre'))document.documentElement.removeAttribute('data-sombre')
+    apparence.setAttribute('aria-pressed',String(sombre))
+}
+peindre()
+let choixTheme=0
+apparence.onclick=()=>{
+    sombre=!sombre;peindre()
+    txt('alerteTheme','')
+    const rang=++choixTheme
+    void hote.apparence?.(sombre).catch(()=>{
+        if(rang===choixTheme)txt('alerteTheme','Apparence conservée dans cette fenêtre uniquement.')
+    })
+}
+function cibleTheme(e:Event){return e.target instanceof Node&&apparence.contains(e.target)}
 const heure=(s:string|null)=>s?new Date(s).toLocaleString('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'medium'})+' · Paris':'inconnue'
 const niveau=(n:number)=>n.toLocaleString('fr-FR',{maximumFractionDigits:1})
 const saisie=(id:string)=>el(id) as HTMLInputElement
@@ -30,21 +49,25 @@ const dateCourte=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',ti
 const dateLongue=new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeZone:'Europe/Paris'})
 const jour=(s:string|undefined,format: Intl.DateTimeFormat)=>s&&Number.isFinite(Date.parse(s))?format.format(new Date(s)):''
 let vue:Etat|undefined
-type Projet={titre:string,objet:string}
+type Projet={titre:string,objet:string}&Partial<Champs>
 type Notice={id:string,titre:string,revision:number}
 type ReponseLocale={absente?:boolean,generation:number,resultat:Notice&{texte:string,fiches:Notice[],tronque:boolean}}
-type Entree={locale?:Notice,cle:string,titre:string,dossier:boolean,lignes:Registre['lignes'],projet?:Projet}
+type Entree={locale?:Notice,cle:string,titre:string,dossier:boolean,lignes:Registre['lignes'],projet?:Projet,recu?:RecuSuivi}
 const cleDossier=cible.mission+':'+cible.generation
 let dernier=hote?.dernier??''
 let page='accueil',disposition=3,detail=false,marge=false
 let indexMissions=new Map<string,Entree>()
 const projets=new Map<string,Entree>()
 const volet=el('dropdown')
-const sections=['options','dossiers','bibliotheque','aPropos','brouillon','etat','confirmer','assistant']
+const sections=['options','dossiers','bibliotheque','conservation','arbitrages','aPropos','brouillon','etat','confirmer','assistant']
 let menu='',ancre:HTMLElement|undefined,travail=false
 const saisies=new Map<string,Projet>()
 let edition=''
-function valeurs():Projet{return {titre:saisie('nomProjet').value,objet:saisie('objetProjet').value}}
+function valeurs():Champs{
+    const v={} as Champs
+    for(const k of champsSuivi)v[k]=champSuivi(k).value??''
+    return v
+}
 function fermer(retour=true){
     if(!menu||travail)return
     if(menu==='brouillon')saisies.set(edition,valeurs())
@@ -264,7 +287,7 @@ function verifierBibliotheque(){
         generationLocale=r.generation
         locales.clear();resultatsLocaux={filtre:rechercheVide(),recherche:rechercheVide()}
         for(const [k,e] of traduire(r.resultat.fiches))locales.set(k,e)
-        const controle='Contrôle local à '+new Date().toLocaleTimeString('fr-FR')+' · Couverture non vérifiée.'
+        const controle='Contrôle local le '+new Date().toLocaleString('fr-FR')+' · Couverture non vérifiée.'
         const limite=r.resultat.tronque?' Les 1 000 dernières fiches sont affichées. Recherche sur toute la bibliothèque.':''
         bilanLocal=(hote.seule?'Cette liste peut être incomplète.':controle)+limite
         signalLocal(controle+limite)
@@ -332,6 +355,8 @@ function changer(pageCible:string){
         txt('objetExtrait',entree.projet?.objet??'Registre des opérations')
         el('modifier').hidden=!entree.projet
         const lignes=el('lignesExtrait');lignes.replaceChildren()
+        lignes.classList.toggle('suivi',!!entree.recu)
+        if(entree.recu){afficherSuivi(lignes,entree.recu);return}
         if(entree.locale){consulterLocale(entree,entree.locale);return}
         for(const ligne of entree.lignes){
             const d=ajout(lignes,'details')
@@ -345,6 +370,7 @@ function changer(pageCible:string){
 const etatObservation=(etat:string)=>({rattache:'Reçu déclaré',incertain:'Effet incertain',intention_seule:'Intention seule',reexamen:'Réexamen humain'}[etat]??'À vérifier')
 function etatEntree(e:Entree){
     if(e.locale)return 'Fiche · Lecture seule'
+    if(e.recu)return 'Suivi local'
     if(e.projet)return 'Brouillon'
     if(e.dossier){
         if(interdit)return 'Départs interdits'
@@ -369,7 +395,7 @@ function ouvrir(cle:string){
     if(e.locale)locales.set(cle,e)
     fermer(false)
     dernier=cle
-    if(!e.projet&&!hote.archive)void hote.retenir?.(cle).catch(()=>txt('portee','Ordre de consultation conservé pour cette fenêtre seulement.'))
+    if((!e.projet||e.recu)&&!hote.archive)void hote.retenir?.(cle).catch(()=>txt('portee','Ordre de consultation conservé pour cette fenêtre seulement.'))
     marge=false;presentation()
     changer(cle)
     el('contenu').focus({preventScroll:true})
@@ -383,7 +409,7 @@ function selection(q:string,filtre='',champ:ChampLocal='filtre'){
     return choix.filter(e=>{
         const etat=etatEntree(e)
         if(filtre&&!normaliser(etat).includes(normaliser(filtre)))return false
-        return !terme||complet&&trouves.has(e.cle)||normaliser([e.titre,e.cle,resume(e),etat,...e.lignes.map(l=>l.id.operation)].join(' ')).includes(terme)
+        return !terme||complet&&trouves.has(e.cle)||normaliser([e.titre,e.cle,resume(e),etat,...(e.recu?champsSuivi.map(k=>e.recu!.fiche[k]):[]),...e.lignes.map(l=>l.id.operation)].join(' ')).includes(terme)
     }).sort((a,b)=>Number(b.cle===dernier)-Number(a.cle===dernier)||Number(b.dossier)-Number(a.dossier)||a.titre.localeCompare(b.titre,'fr'))
 }
 function chercherDossier(){
@@ -478,23 +504,301 @@ el('chercher').onclick=recherche
 el('finRecherche').onclick=finRecherche
 el('effacer').onclick=()=>{saisie('typeEtat').value='';finRecherche()}
 
+// Fiches de suivi sans pilote. Le reçu désigne exactement la version saisie.
+type Champs=Record<typeof champsSuivi[number],string>
+const reponses={accepter:'Accepté',refuser:'Refusé',corriger:'Correction demandée',reporter:'Reporté'}
+type ChoixSuivi=keyof typeof reponses
+type Arbitrage={choix:ChoixSuivi,auteur:string,destination:string,cible:string}
+type FicheSuivi=Champs&{id:string,revision:number,parent:string,arbitrage?:Arbitrage}
+type RecuSuivi={fiche:FicheSuivi,date:string,sceau:string}
+const suivi=!!hote.suivi&&!hote.archive&&!hote.seule&&!hote.echanges
+const champsSuivi=['titre','objet','responsable','resultat','changement','preuve','passage','decision','suite'] as const
+const champSuivi=(k:keyof Champs)=>saisie((k==='titre'?'nom':k)+'Projet')
+const bases=new Map<string,Pick<FicheSuivi,'id'|'revision'|'parent'>>()
+let enregistrement=false,chargement=false
+const incertains=new Map<string,FicheSuivi>()
+const incertain='Enregistrement non confirmé. Refermer la saisie et actualiser le Sommaire pour vérifier.'
+function concorde(a:FicheSuivi,b:FicheSuivi){
+    return a.id===b.id&&a.revision===b.revision&&a.parent===b.parent&&champsSuivi.every(k=>a[k]===b[k])
+        &&a.arbitrage?.cible===b.arbitrage?.cible&&a.arbitrage?.destination===b.arbitrage?.destination
+        &&a.arbitrage?.choix===b.arbitrage?.choix&&a.arbitrage?.auteur===b.arbitrage?.auteur
+}
+const conflit='Une autre version existe ou la limite est atteinte. Conserver la saisie à part, annuler puis actualiser.'
+function identite(){
+    const b=crypto.getRandomValues(new Uint8Array(16))
+    b[6]=(b[6]!&15)|64;b[8]=(b[8]!&63)|128
+    return Array.from(b,(n,i)=>([4,6,8,10].includes(i)?'-':'')+n.toString(16).padStart(2,'0')).join('')
+}
+function libelleValide(s:string,max:number){
+    return typeof s==='string'&&!!s.trim()&&s.length<=max&&!/[\x00-\x1f\x7f-\x9f]/.test(s)
+}
+function entreeSuivi(r:RecuSuivi):Entree{
+    const f=r.fiche
+    if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(f.id)
+        ||!Number.isSafeInteger(f.revision)||f.revision<1||!Number.isFinite(Date.parse(r.date))
+        ||!/^[a-f0-9]{64}$/.test(r.sceau)||champsSuivi.some(k=>typeof f[k]!=='string'))throw Error()
+    const a=f.arbitrage
+    if(a!==undefined&&(!a||typeof a.choix!=='string'||!Object.hasOwn(reponses,a.choix)
+        ||!libelleValide(a.destination,120)||!libelleValide(a.auteur,95)
+        ||!f.decision.trim()||f.revision<2||typeof f.parent!=='string'||!/^[a-f0-9]{64}$/.test(f.parent)||a.cible!==f.parent))throw Error()
+    return {cle:'suivi/'+f.id,titre:f.titre,projet:f,recu:r,dossier:false,lignes:[]}
+}
+function enAttente(f:FicheSuivi){
+    return !!f.decision.trim()&&(!f.arbitrage||f.arbitrage.choix==='reporter')
+}
+function compterDecisions(){
+    const liste=[...projets.values()].filter(e=>e.recu&&enAttente(e.recu.fiche))
+    el('aDecider').hidden=!suivi||!liste.length
+    txt('aDecider','À décider · '+liste.length)
+    if(menu==='arbitrages'){
+        const panneau=el('arbitrages')
+        panneau.replaceChildren()
+        if(!liste.length)ajout(panneau,'p','Aucune décision en attente.')
+        for(const e of liste.sort((a,b)=>b.recu!.date.localeCompare(a.recu!.date))){
+            const f=e.recu!.fiche,b=ajout(panneau,'button')
+            ajout(b,'strong',e.titre)
+            ajout(b,'span',(f.arbitrage?'Reporté · ':'')+f.decision)
+            b.onclick=()=>ouvrir(e.cle)
+        }
+    }
+}
+el('aDecider').onclick=()=>{
+    if(!suivi)return
+    derouler('arbitrages','menu','À décider','fermer',true)
+    compterDecisions()
+    placer()
+}
+async function repondre(r:RecuSuivi,choix:ChoixSuivi,destination:string,auteur:string){
+    const cle='suivi/'+r.fiche.id
+    if(!suivi||enregistrement||page!==cle||!enAttente(r.fiche)
+        ||projets.get(cle)?.recu?.sceau!==r.sceau)return
+    if(chargement||copieEnCours){txt('alerteSuivi','Contrôle en cours. Réessayer ensuite.');return}
+    if(incertains.has(cle)){txt('alerteSuivi',incertain);return}
+    if(saisies.has(cle)||menu==='brouillon'){
+        txt('alerteSuivi','Terminer ou annuler la modification avant de décider.');return
+    }
+    const f={...r.fiche,revision:r.fiche.revision+1,parent:r.sceau,arbitrage:{choix,destination,auteur,cible:r.sceau}}
+    enregistrement=true
+    txt('alerteSuivi','Enregistrement de la réponse…')
+    try{
+        const brut=await envoyer(['suivi','enregistrer',JSON.stringify(f)])
+        if(!brut)throw Error()
+        const retour=JSON.parse(brut)
+        if(retour.conflit){txt('alerteSuivi','Version dépassée. Actualiser le Sommaire avant de décider.');return}
+        const e=entreeSuivi(retour)
+        if(!concorde(retour.fiche,f)||retour.sceau===r.sceau)throw Error()
+        projets.set(cle,e);indexMissions.set(cle,e)
+        txt('alerteSuivi',incertains.size?incertain:'')
+        if(page===cle)changer(cle)
+        compterDecisions();rafraichir()
+    }catch{
+        incertains.set(cle,f)
+        txt('alerteSuivi',incertain)
+    }finally{enregistrement=false}
+}
+function choixDecision(lignes:HTMLElement,r:RecuSuivi){
+    const f=r.fiche,a=f.arbitrage
+    if(a){
+        ajout(lignes,'h2',reponses[a.choix])
+        ajout(lignes,'p',a.auteur+' · '+a.destination+' · Révision '+(f.revision-1)+' uniquement · '+heure(r.date))
+        ajout(lignes,'p','Version examinée · SHA-256 · '+a.cible).className='muted'
+    }
+    if(f.decision.trim())ajout(lignes,'p','La réponse concerne cette fiche. La source extérieure et l’identité déclarée ne sont pas vérifiées.').className='muted'
+    if(!enAttente(f))return
+    const cadre=ajout(lignes,'div');cadre.className='choixDecision'
+    ajout(cadre,'p',(f.revision>1&&!a?'À réexaminer. ':'')+'Réponse valable uniquement pour la révision '+f.revision+' de cette fiche.')
+    const label=ajout(cadre,'label','Destination de la décision')
+    const champ=ajout(label,'input') as HTMLInputElement
+    champ.maxLength=120;champ.autocomplete='off';champ.value=a?.destination??'Suivi local'
+    const auteur=ajout(ajout(cadre,'label','Auteur déclaré'),'input') as HTMLInputElement
+    auteur.maxLength=95;auteur.autocomplete='off';auteur.value='Utilisateur local'
+    const barre=ajout(cadre,'div')
+    for(const [choix,nom] of [['accepter','Accepter'],['refuser','Refuser'],['corriger','Demander une correction'],['reporter','Plus tard']] as const){
+        const b=ajout(barre,'button',nom)
+        b.className='under'
+        b.onclick=()=>{
+            const destination=champ.value.trim()
+            if(!libelleValide(destination,120)){
+                txt('alerteSuivi','Renseigner une destination valide.');champ.focus();return
+            }
+            if(!libelleValide(auteur.value,95)){
+                txt('alerteSuivi','Renseigner un auteur.');auteur.focus();return
+            }
+            return repondre(r,choix,destination,auteur.value.trim())
+        }
+    }
+}
+function afficherSuivi(lignes:HTMLElement,r:RecuSuivi){
+    const f=r.fiche
+    txt('detailExtrait','Dernier état connu · '+heure(r.date)+' · Révision '+f.revision)
+    txt('modifier','Mettre à jour')
+    for(const [titre,texte] of [
+        ['Responsable',f.responsable],['Résultat',f.resultat],['Changement',f.changement],
+        [enAttente(f)?'Décision attendue':'Question examinée',f.decision],['Prochaine action',f.suite]
+    ] as const){
+        if(!texte)continue
+        ajout(lignes,'h2',titre);ajout(lignes,'p',texte)
+    }
+    const source=ajout(lignes,'details')
+    ajout(source,'summary','Source et passage')
+    ajout(source,'p',f.preuve||'Source non renseignée.')
+    if(f.passage)ajout(source,'p',f.passage)
+    ajout(source,'p','Référence locale · '+f.id+' · SHA-256 · '+r.sceau).className='muted'
+    choixDecision(lignes,r)
+    ajout(lignes,'p','Suivi manuel sur cet appareil. Aucune vérification distante ni exécution.').className='muted'
+}
+async function verifierSuivi(){
+    if(!suivi||copieEnCours||chargement||enregistrement||menu==='brouillon')return
+    chargement=true
+    try{
+        const brut=await envoyer(['suivi','liste'])
+        if(!brut)throw Error()
+        const courantes=new Map<string,Entree>()
+        for(const ligne of JSON.parse(brut)){
+            const e=entreeSuivi(ligne)
+            if(courantes.has(e.cle))throw Error()
+            courantes.set(e.cle,e)
+        }
+        for(const [k,e] of projets){
+            const apres=courantes.get(k)?.recu
+            if(!apres||!e.recu||apres.fiche.revision<e.recu.fiche.revision||
+               (apres.fiche.revision===e.recu.fiche.revision&&apres.sceau!==e.recu.sceau))throw Error()
+        }
+        for(const [k,f] of incertains){
+            const r=courantes.get('suivi/'+f.id)?.recu
+            if(r&&concorde(r.fiche,f)){
+                const copie=saisies.get(k)
+                if(copie&&champsSuivi.every(champ=>copie[champ]===f[champ]))abandonner(k)
+            }
+            incertains.delete(k)
+        }
+        txt('alerteSuivi','')
+        const ancien=projets.get(page)?.recu
+        for(const [k,e] of courantes){projets.set(k,e);indexMissions.set(k,e)}
+        compterDecisions()
+        if(ancien&&ancien.sceau!==projets.get(page)?.recu?.sceau&&menu!=='brouillon')changer(page)
+        rafraichir()
+    }catch{
+        txt('alerteSuivi','Suivi local non vérifié. Les dernières fiches affichées peuvent être anciennes.')
+    }finally{chargement=false}
+}
+function abandonner(k:string){
+    saisies.delete(k);bases.delete(k)
+}
+async function enregistrerSuivi(){
+    if(enregistrement)return
+    if(chargement||copieEnCours){txt('erreurSuivi','Lecture en cours. Attendre la fin du contrôle.');return}
+    const k=edition,base=bases.get(k)
+    if(incertains.has(k)){txt('erreurSuivi',incertain);return}
+    if(!base)return
+    const f={...base,...valeurs()}
+    enregistrement=true
+    bouton('validerProjet').disabled=bouton('annulerProjet').disabled=true
+    for(const champ of champsSuivi)champSuivi(champ).readOnly=true
+    txt('erreurSuivi','Enregistrement…')
+    try{
+        const brut=await envoyer(['suivi','enregistrer',JSON.stringify(f)])
+        if(!brut)throw Error()
+        const r=JSON.parse(brut)
+        if(r.conflit){txt('erreurSuivi',conflit);txt('alerteSuivi',conflit);return}
+        const e=entreeSuivi(r)
+        if(!concorde(r.fiche,f))throw Error()
+        projets.set(e.cle,e);indexMissions.set(e.cle,e)
+        compterDecisions()
+        const visible=menu==='brouillon'&&edition===k
+        if(visible)fermer(false)
+        abandonner(k)
+        txt('alerteSuivi',incertains.size?incertain:'')
+        if(visible){
+            saisie('filtre').value=saisie('typeEtat').value=''
+            ouvrir(e.cle)
+        }else if(page===e.cle)changer(page)
+        rafraichir()
+    }catch{
+        incertains.set(k,f)
+        txt('erreurSuivi',incertain);txt('alerteSuivi',incertain)
+    }finally{
+        enregistrement=false
+        bouton('validerProjet').disabled=bouton('annulerProjet').disabled=false
+        for(const champ of champsSuivi)champSuivi(champ).readOnly=false
+    }
+}
+if(suivi){
+    el('copiesSuivi').hidden=false
+    txt('filtreProjet','Suivi local')
+    txt('aideN','Créer une mission de suivi')
+    txt('aideLocale','Les missions de suivi sont enregistrées sur cet appareil. Aucun travail ne démarre à la création.')
+    txt('infoProjet','Suivi privé sur cet appareil. Aucune opération lancée.')
+    el('pointSuivi').hidden=false
+}
+
+let copieEnCours=false
+el('copiesSuivi').onclick=()=>{
+    if(suivi)derouler('conservation','menu','Sauvegardes du suivi','sauverSuivi',true)
+}
+const cleCopie=saisie('cleCopie')
+const etatsCopie=new Map([
+    ['identique','Même historique que le suivi local lors du contrôle.'],
+    ['anterieure','Copie antérieure au suivi local.'],
+    ['divergente','Les historiques diffèrent. Comparaison nécessaire.'],
+    ['indeterminee','État du suivi local non vérifié. Fraîcheur inconnue.']
+])
+async function conserver(restauration:boolean){
+    if(!suivi||menu!=='conservation'||copieEnCours)return
+    if(chargement||enregistrement||incertains.size){txt('etatCopie','Vérifier le suivi local avant de poursuivre.');return}
+    const ref=cleCopie.value.trim()
+    if(restauration&&!/^[a-f0-9]{64}$/.test(ref)){
+        txt('etatCopie','Saisir les 64 caractères de la référence conservée.');return
+    }
+    copieEnCours=true
+    bouton('sauverSuivi').disabled=bouton('restaurerSuivi').disabled=cleCopie.readOnly=true
+    txt('etatCopie','Contrôle en cours…')
+    if(!restauration)cleCopie.value=''
+    try{
+        const brut=await envoyer(restauration?['suivi','restaurer',ref]:['suivi','sauvegarder'])
+        if(!brut)throw Error()
+        const r=JSON.parse(brut)
+        if(!/^[a-f0-9]{64}$/.test(r.reference)||!Number.isFinite(Date.parse(r.capture))||
+            !Number.isSafeInteger(r.fiches)||r.fiches<1||!Number.isSafeInteger(r.revisions)||r.revisions<r.fiches||
+            (restauration?r.reference!==ref||!etatsCopie.has(r.etat):r.etat!=='capture'))throw Error()
+        cleCopie.value=r.reference
+        const nature=restauration?'Restauration isolée, sans remplacement. '+etatsCopie.get(r.etat):'Sauvegarde locale.'
+        const preuve=r.durable===true?' Copie vérifiée.':' Durabilité incertaine. Contrôler le dossier avant tout nouvel essai.'
+        txt('etatCopie',nature+' '+heure(r.capture)+' · Fiches '+r.fiches+' · Révisions '+r.revisions+'.'+preuve)
+    }catch{
+        txt('etatCopie',restauration?'Restauration non confirmée. Vérifier la référence, la copie et le dossier de destination.':'Sauvegarde non confirmée. Vérifier les fiches et les copies disponibles avant de recommencer.')
+    }finally{
+        copieEnCours=false
+        bouton('sauverSuivi').disabled=bouton('restaurerSuivi').disabled=cleCopie.readOnly=false
+    }
+}
+el('sauverSuivi').onclick=()=>conserver(false)
+el('restaurerSuivi').onclick=()=>conserver(true)
+cleCopie.oninput=()=>txt('etatCopie','')
+
 function projet(origine:string,modifier=false,retour=false){
-    if(hote.archive||travail)return
+    if(hote.archive||travail||enregistrement)return
     if(!el('ouverture').hidden)afficherAccueil(true)
     if(menu==='brouillon'){fermer();return}
     edition=modifier?page:''
+    if(incertains.has(edition)&&!saisies.has(edition)){txt('alerteSuivi',incertain);return}
     const p=saisies.get(edition)??projets.get(edition)?.projet
-    saisie('nomProjet').value=p?.titre??''
-    saisie('objetProjet').value=p?.objet??''
+    for(const k of champsSuivi)champSuivi(k).value=p?.[k]??''
+    txt('erreurSuivi',incertains.has(edition)?incertain:'')
+    if(suivi&&!bases.has(edition)){
+        const r=projets.get(edition)?.recu
+        if(edition&&!r)return
+        bases.set(edition,{id:r?.fiche.id??identite(),revision:(r?.fiche.revision??0)+1,parent:r?.sceau??''})
+    }
     for(const id of ['nomProjet','objetProjet'])saisie(id).setCustomValidity('')
-    txt('validerProjet',modifier?'Enregistrer':'Créer le brouillon')
-    derouler('brouillon',origine,modifier?'Modifier le brouillon':'Nouvelle mission','nomProjet',retour)
+    txt('validerProjet',modifier||suivi?'Enregistrer':'Créer le brouillon')
+    derouler('brouillon',origine,modifier?(suivi?'Mettre à jour':'Modifier le brouillon'):'Nouvelle mission','nomProjet',retour)
 }
 el('nouvelle').onclick=()=>projet('nouvelle')
 el('ajouter').onclick=()=>projet('menu',false,true)
 el('creer').onclick=()=>projet('missions',false,true)
 el('modifier').onclick=()=>projet('modifier',true)
-el('annulerProjet').onclick=()=>{fermer();saisies.delete(edition)}
+el('annulerProjet').onclick=()=>{fermer();abandonner(edition)}
 for(const id of ['nomProjet','objetProjet']){
     const champ=saisie(id)
     champ.oninvalid=()=>champ.setCustomValidity('Ce champ est obligatoire.')
@@ -508,6 +812,7 @@ el('brouillon').onsubmit=e=>{
         const vide=saisie(!titre?'nomProjet':'objetProjet')
         vide.setCustomValidity('Ce champ est obligatoire.');vide.reportValidity();return
     }
+    if(suivi)return enregistrerSuivi()
     // Une identité de brouillon ne comporte jamais le séparateur mission:génération.
     const cle=edition||'brouillon-'+projets.size
     const entree={cle,titre,projet:{titre,objet},dossier:false,lignes:[]}
@@ -837,9 +1142,11 @@ el('actualiser').onclick=el('relire').onclick=()=>{
     if(travail)return
     if(menu!=='confirmer')fermer()
     verifierBibliotheque()
+    void verifierSuivi()
     return demander()
 }
 window.addEventListener('focus',()=>{
+    void verifierSuivi()
     verifierBibliotheque()
     if(!hote.archive&&vue&&!enCours&&!travail&&!menu&&el('ouverture').hidden)void demander()
 })
@@ -958,17 +1265,18 @@ el('installer').onclick=()=>secours('restaurer')
 
 // Pendant le choix ou le contrôle, conserver l'accès au diagnostic en cours.
 document.addEventListener('click',e=>{
-    if(travail&&e.target instanceof Node&&!volet.contains(e.target)){
+    if(!cibleTheme(e)&&travail&&e.target instanceof Node&&!volet.contains(e.target)){
         e.preventDefault();e.stopPropagation()
     }
 },true)
 function exterieur(e:Event){
-    if(menu&&e.target instanceof Node&&!volet.contains(e.target)&&!ancre?.contains(e.target))fermer(false)
+    if(!cibleTheme(e)&&menu&&e.target instanceof Node&&!volet.contains(e.target)&&!ancre?.contains(e.target))fermer(false)
 }
 document.addEventListener('pointerdown',e=>{document.documentElement.removeAttribute('data-tab');exterieur(e)})
 document.addEventListener('focusin',exterieur)
 document.addEventListener('keydown',e=>{
     if(e.defaultPrevented||e.metaKey||e.altKey||e.ctrlKey||e.isComposing||e.repeat)return
+    if(e.target===apparence&&['Enter',' '].includes(e.key))return
     if(e.key==='Escape'&&urgence.open){e.preventDefault();urgence.open=false;return}
     if(travail)return
     if(e.key==='Tab'||e.key.startsWith('Arrow'))document.documentElement.setAttribute('data-tab','')
@@ -1013,3 +1321,4 @@ rechercher()
 commandes()
 void demander()
 verifierBibliotheque()
+void verifierSuivi()

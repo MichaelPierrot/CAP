@@ -45,6 +45,7 @@ struct Session {
     preuve: Option<String>,
     actifs: EnCours,
     dernier: Option<Dernier>,
+    apparence: Option<Dernier>,
 }
 fn retour(web: &WebView, id: u32, succes: bool, texte: Option<String>) {
     // La réponse de données est une chaîne JSON, jamais du code à interpréter.
@@ -63,6 +64,14 @@ fn executer(
     args: Vec<String>,
     archive: bool,
 ) -> Option<String> {
+    if args[0] == "suivi" && !archive {
+        let dir = directories::BaseDirs::new()?
+            .data_local_dir()
+            .join("Cap-Demo-Suivi-v1");
+        return cap_bibliotheque::suivi::traiter(&dir, &decomposer(&args))
+            .ok()
+            .map(|v| v.to_string());
+    }
     let secours = args[0] == "secours";
     if archive {
         if !secours || args[1] != "tester" {
@@ -73,7 +82,7 @@ fn executer(
     if args[0] == "bibliotheque" {
         let d = directories::BaseDirs::new()?
             .data_local_dir()
-            .join("Cap-Bibliotheque");
+            .join("Cap-Demo-Bibliotheque");
         return cap_bureau::consulter_bibliotheque(&d, &decomposer(&args));
     }
     #[cfg(unix)]
@@ -130,6 +139,13 @@ impl Session {
         let id = m.id;
         let non = || retour(web, id, false, None);
         let a = decomposer(&m.args);
+        if let ["accueil", "apparence", valeur] = a.as_slice() {
+            let ok = self
+                .apparence
+                .as_ref()
+                .is_some_and(|p| p.apparence(valeur).is_ok());
+            return retour(web, id, ok, None);
+        }
         if let ["accueil", "retenir", cle] = a.as_slice() {
             let ok = !self.archive
                 && self
@@ -414,7 +430,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let texte = env::var("CAP_LIBELLES_ESSAI").ok()?;
         serde_json::from_str::<Vec<[String; 3]>>(&texte).ok()
     });
+    // Seule la préférence d’affichage de l’application est modifiable dans le lecteur Dock.
+    let apparence = if PAQUET && (!archive || cfg!(feature = "essai-echanges")) {
+        Dernier::local()
+    } else {
+        None
+    };
+    let sombre = apparence.as_ref().is_some_and(Dernier::sombre);
     let config = json!({
+        "suivi":!archive,"sombre":sombre,"memoriserApparence":apparence.is_some(),
         "archive":archive, "bibliotheque":!archive || seule.is_some(), "seule":seule.is_some() || echanges.is_some(), "echanges":echanges.is_some(),
         "dernier":dernier.as_ref().and_then(Dernier::lire), "libelles":libelles
     });
@@ -428,13 +452,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         preuve: None,
         actifs: EnCours::default(),
         dernier,
+        apparence,
     };
     let chemin = if PAQUET {
         base.join("../Resources/index.html")
     } else {
         base.join("index.html")
     };
-    let html = fs::read_to_string(chemin)?;
+    let mut html = fs::read_to_string(chemin)?;
+    if sombre {
+        html = html.replacen("<html lang=\"fr\">", "<html lang=\"fr\" data-sombre>", 1);
+    }
     let boucle = EventLoopBuilder::<Signal>::with_user_event().build();
     let proxy = boucle.create_proxy();
     let envoi = proxy.clone();
@@ -454,6 +482,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     #[cfg(target_os = "macos")]
     menu::installer();
     let builder = WebViewBuilder::new()
+        .with_background_color(if sombre {
+            (0, 0, 0, 255)
+        } else {
+            (255, 255, 255, 255)
+        })
         .with_incognito(true)
         .with_devtools(false)
         .with_navigation_handler(|s| s == "about:blank")
@@ -501,4 +534,74 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .prochain()
             .map_or(ControlFlow::Wait, ControlFlow::WaitUntil)
     })
+}
+
+// Un processus d'essai par ouverture, avec un dossier utilisateur fictif distinct.
+#[cfg(all(test, target_os = "macos"))]
+#[test]
+fn reprise_suivi_sans_recu() {
+    const TEST: &str = "CAP_ESSAI_REPRISE_SUIVI";
+    const DOSSIER: &str = "Library/Application Support/Cap-Demo-Suivi-v1";
+    if let Ok(etape) = env::var(TEST) {
+        let home = env::current_dir().unwrap();
+        assert!(home.starts_with(env::temp_dir().canonicalize().unwrap()));
+        assert_eq!(directories::BaseDirs::new().unwrap().home_dir(), home);
+        let fiche = json!({"id":"11111111-2222-4333-8444-555555555555","revision":1,"parent":"",
+            "titre":"Atlas","objet":"Comparer","responsable":"Lou","resultat":"Page lue",
+            "changement":"","preuve":"Atlas p. 12","passage":"Première ligne\nSuite",
+            "decision":"","suite":"Relire"});
+        let appel = |args: Value| {
+            let m = cap_bureau::decoder(&json!({"id":7,"args":args}).to_string()).unwrap();
+            let a = decomposer(&m.args);
+            assert!(cap_bureau::canal_fenetre(&a, true, false).is_none());
+            assert_eq!(
+                cap_bureau::canal_fenetre(&a, false, false),
+                Some(Canal::Suivi)
+            );
+            executer(&home, None, m.args, false).unwrap()
+        };
+        if etape == "coupure" {
+            assert!(!home.join(DOSSIER).exists());
+            drop(appel(json!(["suivi", "enregistrer", fiche.to_string()])));
+            // Fin immédiate avant d'émettre le signal de retour à la fenêtre.
+            std::process::exit(86)
+        }
+        assert_eq!(etape, "lecture");
+        let lignes: Value = serde_json::from_str(&appel(json!(["suivi", "liste"]))).unwrap();
+        assert_eq!(lignes.as_array().unwrap().len(), 1);
+        assert_eq!(lignes[0]["fiche"], fiche);
+        assert_eq!(lignes[0]["sceau"].as_str().unwrap().len(), 64);
+        std::process::exit(87)
+    }
+    let dossier = tempfile::tempdir().unwrap();
+    let home = dossier.path().canonicalize().unwrap();
+    let copie = home.join("restauration");
+    let ouvrir = |racine: &Path, etape: &str| {
+        Command::new(env::current_exe().unwrap())
+            .args(["--exact", "reprise_suivi_sans_recu"])
+            .current_dir(racine)
+            .env("HOME", racine)
+            .env(TEST, etape)
+            .stdout(Stdio::null())
+            .status()
+            .unwrap()
+            .code()
+    };
+    fs::create_dir_all(home.join("Library/Application Support")).unwrap();
+    assert_eq!(ouvrir(&home, "coupure"), Some(86));
+    let source = home.join(DOSSIER).join("suivi.sqlite");
+    let avant = fs::read(&source).unwrap();
+    assert_eq!(ouvrir(&home, "lecture"), Some(87));
+    assert_eq!(fs::read(&source).unwrap(), avant);
+    assert_eq!(fs::read_dir(home.join(DOSSIER)).unwrap().count(), 1);
+    fs::create_dir_all(copie.join("Library/Application Support")).unwrap();
+    use std::os::unix::fs::DirBuilderExt;
+    fs::DirBuilder::new()
+        .mode(0o700)
+        .create(copie.join(DOSSIER))
+        .unwrap();
+    let cible = copie.join(DOSSIER).join("suivi.sqlite");
+    fs::copy(&source, &cible).unwrap();
+    assert_eq!(ouvrir(&copie, "lecture"), Some(87));
+    assert_eq!(fs::read(cible).unwrap(), avant);
 }

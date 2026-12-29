@@ -5,7 +5,7 @@ resolver = "3"
 
 [package]
 name = "cap"
-version = "0.3.1"
+version = "0.3.4"
 edition = "2024"
 publish = false
 license-file = "LICENSE.md"

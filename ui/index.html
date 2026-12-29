@@ -6,6 +6,9 @@
 <title>Cap</title>
 <style>/*STYLE*/</style>
 </head><body>
+<button type="button" id="apparence" aria-label="Mode sombre" aria-pressed="false">
+<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9.3"/><path fill="currentColor" stroke="none" d="M12 2.7a9.3 9.3 0 0 0 0 18.6Z"/></svg></button>
+<div id="alerteTheme" role="status"></div>
 <div id="screen"><div class="skin">
 <main class="opening" id="ouverture"><h1>
 <button id="entrer" class="enter" aria-label="CAP · Ouvrir le menu des missions" aria-describedby="purpose" aria-keyshortcuts="M Enter">
@@ -24,7 +27,7 @@
 <div class="searchwell" id="recherches" hidden><label class="field">{{search}}<input type="search" id="filtre" autocomplete="off" placeholder="Rechercher une mission" aria-label="Rechercher une mission"></label><button id="finRecherche" class="light">Fermer</button></div>
 <div class="listTitle"><h1 id="rubrique">Sommaire</h1><small id="nombre"></small>
 <label class="filter" id="filtreEtat"><span id="choixEtat">Tous les états</span>{{chevron-down}}
-<select id="typeEtat" aria-label="Filtrer par état"><option value="">Tous les états</option><option>Consultation</option><option>Fiche</option><option>En pause</option><option>Départs interdits</option><option>À vérifier</option><option>Reçus déclarés</option><option>Brouillon</option></select></label></div>
+<select id="typeEtat" aria-label="Filtrer par état"><option value="">Tous les états</option><option>Consultation</option><option>Fiche</option><option>En pause</option><option>Départs interdits</option><option>À vérifier</option><option>Reçus déclarés</option><option id="filtreProjet">Brouillon</option></select></label></div>
 <div id="catalogue" class="list"></div>
 <div id="aucune" class="empty" hidden><p id="absence"></p><button class="under" id="effacer">Afficher toutes les missions</button></div>
 <p class="muted" id="portee"></p>
@@ -77,7 +80,7 @@
 <button id="recuperer" class="under">Récupération {{arrow-right}}</button></section>
 </article><p class="muted ver" id="version"></p></div>
 </main></div></div></div></div></div>
-<div id="messages" hidden><div id="alerte" role="status" aria-live="polite"></div><div id="accesUrgence" hidden>Arrêt de la cible locale disponible dans Menu → Arrêt indépendant.</div><div id="incident" role="alert" hidden></div></div>
+<div id="messages" hidden><div id="alerte" role="status" aria-live="polite"></div><div id="alerteSuivi" role="status"></div><div id="accesUrgence" hidden>Arrêt de la cible locale disponible dans Menu → Arrêt indépendant.</div><div id="incident" role="alert" hidden></div></div>
 <div id="dropdown" hidden role="group">
 <details id="urgence" hidden>
 <summary id="voirArret">Arrêt indépendant</summary>
@@ -86,14 +89,26 @@
 <div class="formbar"><button class="light" id="sansArret">Annuler</button><button class="black" id="arreterCible">Arrêter</button></div>
 </details>
 <div id="options" hidden>
-<div><button id="ajouter">Nouvelle mission</button><button id="details" aria-pressed="false">Afficher les détails</button></div>
+<div><button id="ajouter">Nouvelle mission</button><button id="aDecider" hidden>À décider</button><button id="details" aria-pressed="false">Afficher les détails</button></div>
 <div class="styles" role="group" aria-label="Présentation"><button id="dispo3" aria-pressed="true">Sommaire {{check}}</button><button id="dispo2" aria-pressed="false">Marge {{check}}</button><button id="dispo1" aria-pressed="false">Ligne {{check}}</button></div>
-<div><button id="actualiser">Actualiser</button><button id="infoLocale" hidden>Bibliothèque</button><button id="secours">Récupération</button><button id="aide">Aide et raccourcis</button></div>
+<div><button id="actualiser">Actualiser</button><button id="infoLocale" hidden>Bibliothèque</button><button id="copiesSuivi" hidden>Sauvegardes du suivi</button><button id="secours">Récupération</button><button id="aide">Aide et raccourcis</button></div>
 </div>
 <div id="dossiers" hidden><label class="field">{{search}}<input id="recherche" type="search" autocomplete="off" placeholder="Rechercher…" aria-label="Rechercher dans les missions"></label>
 <div class="sidetitle">Dossiers <span id="total"></span></div><p class="muted" role="status" id="porteeLocale" hidden></p><div class="sidelines" id="autres"></div><button id="creer" class="new">{{plus}}Nouvelle mission</button></div>
 <div class="panelHead" id="bandeau" hidden><button class="light" id="parent" aria-label="Retour au menu">{{arrow-left}}</button><h2 id="intitule"></h2><button id="fermer" class="light" aria-label="Fermer">{{x}}</button></div>
 <div class="panelBody" id="panneau" hidden>
+<section id="arbitrages" hidden></section>
+<section id="conservation" hidden>
+<p>Les fiches et leur historique restent sur ce Mac. Conserver la référence de chaque sauvegarde séparément.</p>
+<button class="black" id="sauverSuivi">Sauvegarder</button>
+<label for="cleCopie">Référence de la copie</label>
+<input id="cleCopie" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
+<button class="under" id="restaurerSuivi">Restaurer dans un dossier neuf</button>
+<p class="muted" id="etatCopie" role="status"></p>
+<details><summary>Emplacements sur ce Mac</summary>
+<p>Dans Bibliothèque → Application Support, les sauvegardes se trouvent dans Cap-Demo-Copies-suivi-v1. Les restaurations sont isolées dans Cap-Demo-Reprises-suivi-v1, en lecture seule. Le dossier porte la référence de la copie.</p>
+<p>Ces fichiers privés sont en clair. Aucune synchronisation. Une copie sur ce Mac seul ne protège pas de sa perte.</p></details>
+</section>
 <section id="bibliotheque" hidden>
 <p id="controleLocal" role="status"></p>
 <p>Le contrôle porte sur les fiches reçues sur cet appareil. Des dossiers peuvent manquer.</p>
@@ -107,7 +122,16 @@
 <form id="brouillon" hidden autocomplete="off">
 <label>Titre<input id="nomProjet" maxlength="95" required placeholder="Nom du dossier"></label>
 <label>Objet<textarea id="objetProjet" rows="4" maxlength="350" required placeholder="Question ou objectif de la mission"></textarea></label>
-<p class="muted">Brouillon privé, conservé dans cette fenêtre uniquement. Aucune opération ne sera lancée.</p>
+<details id="pointSuivi" hidden><summary>Point de reprise</summary>
+<label>Responsable<input id="responsableProjet" maxlength="95"></label>
+<label>Dernier résultat connu<textarea id="resultatProjet" rows="3" maxlength="600"></textarea></label>
+<label>Changement depuis la dernière version<textarea id="changementProjet" rows="2" maxlength="350"></textarea></label>
+<label>Source et repère du passage<input id="preuveProjet" maxlength="350" placeholder="Document, version, page…"></label>
+<label>Passage de référence<textarea id="passageProjet" rows="3" maxlength="600"></textarea></label>
+<label>Décision attendue<textarea id="decisionProjet" rows="2" maxlength="350"></textarea></label>
+<label>Prochaine action et responsable<textarea id="suiteProjet" rows="2" maxlength="350"></textarea></label>
+</details><p id="erreurSuivi" role="alert"></p>
+<p class="muted" id="infoProjet">Brouillon privé, conservé dans cette fenêtre uniquement. Aucune opération ne sera lancée.</p>
 <div class="formbar"><button type="button" class="light" id="annulerProjet">Annuler</button><button class="black" id="validerProjet">Créer le brouillon</button></div></form>
 <section id="etat" hidden>
 <p id="limite"></p><div class="ordre"><button id="pause" disabled>Pause</button><button id="reprendre" disabled>Reprendre</button><button id="stop" disabled>Arrêter</button></div>

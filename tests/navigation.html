@@ -8,14 +8,35 @@
 const page=/*DOCUMENT*/'', cadre=document.querySelector('iframe'), journal=document.querySelector('pre')
 const erreurs=[],trames=[]
 let n=0,largeur,mode,scenario=0,terminerTest
+let ficheLocale,theme=false
+function preferences(){return {suivi:scenario>=5,memoriserApparence:scenario>=5,sombre:theme}}
 function hote(){
     window.capConfiguration=parent.echanges()?{archive:true,seule:true,echanges:true}:parent.isole()?{archive:true,seule:true,bibliotheque:true,dernier:null,
-        libelles:[['11111111-2222-4333-8444-555555555555','REF-01','Atlas']]}:{archive:false,dernier:'demo:1'}
+        libelles:[['11111111-2222-4333-8444-555555555555','REF-01','Atlas']]}:{archive:false,dernier:'demo:1',...parent.preferences()}
     window.ipc={postMessage:s=>parent.repondre(window,JSON.parse(s))}
 }
 function echanges(){return scenario===4}
 function isole(){return scenario===3}
 function repondre(w,{id,args}){
+    if(args[0]==='accueil'&&args[1]==='apparence'){
+        theme=args[2]==='sombre'
+        test(scenario>=5,'préférence réservée à l’hôte explicite')
+        test(['clair','sombre'].includes(args[2])&&args.length===3,'préférence isolée')
+        return w.capRetour(id,true,null)
+    }
+    if(args[0]==='suivi'&&scenario>=5){
+        if(['sauvegarder','restaurer'].includes(args[1])){
+            const ref='c'.repeat(64)
+            test(args[1]==='sauvegarder'?args.length===2:args[2]===ref,'référence de sauvegarde')
+            return w.capRetour(id,true,JSON.stringify({reference:ref,capture:ficheLocale.date,fiches:1,revisions:ficheLocale.fiche.revision,durable:true,etat:args[1]==='sauvegarder'?'capture':'identique'}))
+        }
+        if(args[1]==='liste')return w.capRetour(id,true,JSON.stringify(ficheLocale?[ficheLocale]:[]))
+        const fiche=JSON.parse(args[2])
+        test(args[1]==='enregistrer'&&fiche.revision===(ficheLocale?.fiche.revision??0)+1,'numéro de révision')
+        test(ficheLocale?fiche.id===ficheLocale.fiche.id&&fiche.parent===ficheLocale.sceau:fiche.parent==='','même mission et parent')
+        ficheLocale={fiche,date:'2026-03-01T10:00:00Z',sceau:String(fiche.revision).repeat(64)}
+        return w.capRetour(id,true,JSON.stringify(ficheLocale))
+    }
     trames.push(args)
     if(echanges()){
         test(args[0]==='echanges','isolation des échanges')
@@ -28,7 +49,8 @@ function repondre(w,{id,args}){
         }
         const f={id:'a',titre:'Phare',date:3456,domaine:'Mer',cibles:[],partiel:true,extrait:''}
         const node=(source,parent,texte,actif=true)=>({uid:source,source,parent,parties:[texte],pieces:[],date:34,actif,role:'assistant'})
-        const rep=args[1]==='domaines'?[['Mer',1],['Aube',1]]:
+        const rep=args[1]==='bilan'?{total:2,partiels:1,retraits:3,date:'2026-01-02T09:00:00Z'}:
+           args[1]==='domaines'?[['Mer',1],['Aube',1]]:
            args[1]==='liste'?{total:1,fils:[args[3]?{...f,cibles:['c'],extrait:'cœur'}:f]}:
            {...f,source:'fictif',origine:'copie',courant:'b',noeuds:[node('a',null,'Question'),
                 node('b','a','La côte'),{...node('c','a','Mon cœur <img src=x>',false),position:4,longueur:4,
@@ -85,11 +107,19 @@ async function parcours(){
  }
  const fermer=()=>!vue(q('#dropdown'))&&!q('[aria-controls=dropdown]')&&q('#marge').getAttribute('aria-expanded')==='false'
  const finir=()=>{for(const a of d.getAnimations())if(a.effect.getTiming().iterations===1)a.finish()}
+ function contraste(s,propriete,seuil){
+    const l=valeur=>{
+        const canaux=valeur.match(/[0-9.]+/g).slice(0,3).map(n=>Number(n)/255)
+        return canaux.reduce((a,x,i)=>a+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4),0)
+    }
+    const a=l(w.getComputedStyle(q(s))[propriete]),b=l(w.getComputedStyle(d.body).backgroundColor)
+    test((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=seuil,'contraste '+s+' '+propriete)
+ }
  function mesure(nom){
     const selecteurs='#messages,#urgence,#screen, .top, .menuLabel,.listTitle,.row, .mtitle, .home, .readbar,.readpane, .reading,.profile, .panelHead,.panelBody,#dropdown, .field,form,table, .tabs'
     const mauvais=tous(selecteurs).filter(e=>vue(e)&&e.scrollWidth>e.clientWidth+2)
     test(!mauvais.length,nom+' largeur '+mauvais.slice(0,3).map(e=>(e.id||e.className)+' '+e.scrollWidth+'/'+e.clientWidth))
-    const b=tous('.top button, .readbar button').filter(vue).map(rect)
+    const b=tous('.top button, .readbar button, #apparence').filter(vue).map(rect)
     test(b.every((r,i)=>b.slice(i+1).every(o=>r.left>=o.right-1||r.right<=o.left+1||r.top>=o.bottom-1||r.bottom<=o.top+1)),nom+' chevauchement')
     if(vue(q('#dropdown'))&&!q('#dropdown.inline')){
       const r=rect(q('#dropdown')),a=rect(q('[aria-controls=dropdown]'))
@@ -99,6 +129,60 @@ async function parcours(){
  w.addEventListener('error',e=>erreurs.push([scenario,largeur,mode,n,e.message,e.lineno,e.colno].join(' ')))
  await d.fonts.ready
  test(q('#ouverture').innerText.trim()==='L’avenir a une mémoire.'&&!vue(q('#espace')),'ouverture')
+ if(scenario>=5){
+    largeur=scenario===5?350:1090;cadre.width=largeur;cadre.height=650
+    await attendre(()=>w.innerWidth===largeur)
+    test(w.getComputedStyle(d.body).backgroundColor===(scenario===5?'rgb(255, 255, 255)':'rgb(0, 0, 0)'),'rétablissement du choix')
+    clic('#entrer');finir()
+    if(scenario===5){
+        clic('#menu');clic('#ajouter')
+        saisir('#nomProjet','Atlas');saisir('#objetProjet','Comparer deux éditions')
+        q('#pointSuivi').open=true;saisir('#responsableProjet','Lou');saisir('#decisionProjet','Retenir ce passage ?')
+        saisir('#preuveProjet','Manuel · 2025 · p. 12');saisir('#passageProjet','Un <b>extrait</b>')
+        clic('#apparence');finir();mesure('Édition sombre')
+        test(theme&&q('#nomProjet').value==='Atlas'&&q('#pointSuivi').open,'formulaire conservé')
+    }else{
+        clic('#chercher');saisir('#filtre','extrait')
+        test(tous('.row').length===1,'recherche dans le passage')
+        clic('.row');finir()
+        test(q('#titreExtrait').textContent==='Atlas'&&q('#lignesExtrait').textContent.includes('Un <b>extrait</b>')&&!q('#lignesExtrait b'),'contenu exact et inerte')
+        clic('#modifier');q('#pointSuivi').open=true
+        test(q('#responsableProjet').value==='Lou','reprise sans ressaisie')
+        saisir('#resultatProjet','Vérifié')
+        clic('#apparence');finir();test(!theme,'retour clair')
+    }
+    contraste('#nomProjet','color',4.5);contraste('#nomProjet','borderTopColor',3)
+    contraste('#apparence','color',3)
+    clic('#validerProjet')
+    await attendre(()=>vue(q('#extrait'))&&fermer()&&q('#detailExtrait').textContent.includes('Révision '+(scenario-4)))
+    test(!vue(q('#commandes'))&&q('#titreExtrait').textContent==='Atlas','fiche sans commandes')
+    mesure('Suivi')
+    test(tous('.choixDecision button').length===4&&q('#aDecider').textContent==='À décider · 1','quatre choix et compteur')
+    contraste('.choixDecision input','color',4.5);contraste('.choixDecision input','borderTopColor',3)
+    clic('#retour');clic('#menu');clic('#aDecider');mesure('Décisions')
+    test(tous('#arbitrages button').length===1&&q('#arbitrages').textContent.includes('Retenir ce passage ?'),'question en attente')
+    clic('#arbitrages button');finir()
+    if(scenario===6){
+        saisir('.choixDecision input','Dossier de lecture')
+        clic('.choixDecision button:nth-child(4)')
+        await attendre(()=>q('#lignesExtrait').textContent.includes('Reporté'))
+        test(!q('#aDecider').hidden&&q('.choixDecision input').value==='Dossier de lecture','report en attente')
+        clic('.choixDecision button:first-child')
+        await attendre(()=>q('#lignesExtrait').textContent.includes('Accepté'))
+        test(q('#aDecider').hidden&&!q('.choixDecision')&&q('#lignesExtrait').textContent.includes('Révision 3 uniquement'),'version exacte retenue')
+        clic('#modifier');q('#pointSuivi').open=true;saisir('#preuveProjet','Nouvelle version');clic('#validerProjet')
+        await attendre(()=>q('#detailExtrait').textContent.includes('Révision 5'))
+        test(!q('#aDecider').hidden&&!q('#lignesExtrait').textContent.includes('Accepté')&&q('#lignesExtrait').textContent.includes('À réexaminer'),'nouvelle décision requise')
+    }
+    clic('#retour');saisir('#typeEtat','Suivi local','change')
+    test(tous('.row').length===1,'aucun doublon')
+    clic('#menu');clic('#copiesSuivi');mesure('Copies')
+    clic('#sauverSuivi');await attendre(()=>q('#cleCopie').value.length===64)
+    clic('#restaurerSuivi');await attendre(()=>q('#etatCopie').textContent.includes('Même historique'))
+    mesure('Restauration');cle('Escape')
+    test(fermer()&&tous('.row').length===1,'retour après restauration')
+    return
+ }
  test(!q('dialog,aside,.backdrop')&&w.getComputedStyle(d.body).backgroundColor==='rgb(255, 255, 255)','blanc')
  if(echanges()){
     for(largeur of [1090,350]){
@@ -109,6 +193,10 @@ async function parcours(){
       finir()
       test(fermer()&&tous('.row').length===1&&q('.mtitle').textContent==='Échanges','sommaire des échanges')
       clic('#menu');clic('#infoLocale');test(vue(q('#bibliotheque'))&&q('#intitule').textContent==='Archives','archives distinctes')
+      await attendre(()=>q('#bibliotheque').textContent.includes('Partiels 1'))
+      test(q('#bibliotheque').textContent.includes('Retraits 3. Couverture distante non vérifiée.'),'bilan de la copie')
+      clic('#bibliotheque button')
+      await attendre(()=>q('#bibliotheque').textContent.includes('Partiels 1'))
       cle('Escape');clic('.row')
       await attendre(()=>tous('.row').length===2)
       tous('.row').find(e=>e.textContent==='Mer').click()
@@ -129,6 +217,9 @@ async function parcours(){
       test(q('.apercu select').selectedIndex===0,'première page PDF')
       tous('.apercu button').find(b=>b.textContent==='Suivante').click()
       await attendre(()=>q('.apercu img')?.naturalWidth===1&&q('.apercu select').selectedIndex===1)
+      clic('#apparence');finir()
+      test(w.getComputedStyle(q('.apercu img')).filter==='none'&&q('.apercu select').selectedIndex===1&&!!q('mark'),'page et repère inchangés')
+      clic('#apparence');finir()
       test(trames.at(-1)[5]==='1','deuxième page PDF')
       tous('.piece')[2].click();await attendre(()=>q('.apercu [role=status]')?.textContent.includes('indisponible'))
       test(!q('.apercu img')&&!!q('mark'),'refus sans contenu périmé')
@@ -222,12 +313,24 @@ async function parcours(){
    await new Promise(resolve=>setTimeout(resolve,30))
    for(mode of [3,2,1]){
     // Le sommaire masqué ne doit pas réduire l’ouverture, même après un retour.
+    test(vue(q('#apparence'))&&w.getComputedStyle(d.body).backgroundColor==='rgb(255, 255, 255)','blanc initial')
+    clic('#apparence');finir()
+    test(w.getComputedStyle(d.body).backgroundColor==='rgb(0, 0, 0)'&&w.getComputedStyle(q('#entrer .brand path')).fill==='rgb(255, 255, 255)'&&vue(q('#ouverture')),'noir et Palier')
+    clic('#apparence');finir()
     const bloc=rect(q('#entrer'))
     test(Math.abs((bloc.top+bloc.bottom)/2-w.innerHeight*.47)<2&&
          Math.abs((bloc.left+bloc.right)/2-w.innerWidth*.5)<2,'centrage de l’ouverture')
     clic('#entrer');finir();cle(String(mode))
     test(fermer()&&tous('.row').length===30&&q('.row.recent .mtitle').textContent==='Dossier témoin','missions')
     mesure('Accueil')
+    contraste('.mtitle','color',4.5);contraste('#apparence','color',3)
+    q('#apparence').focus();cle('Enter')
+    test(vue(q('#accueil'))&&fermer(),'aucune autre commande sur Entrée')
+    q('#menu').focus()
+    clic('#apparence');finir()
+    contraste('.mtitle','color',4.5);contraste('#apparence','color',3)
+    test(w.getComputedStyle(q('#couverture .emblem path')).fill==='rgb(255, 255, 255)'&&w.getComputedStyle(q('.mtitle')).color==='rgb(255, 255, 255)','Seuil et texte blancs')
+    clic('#apparence');finir()
     if(mode===2&&largeur>800){
       clic('#marge');mesure('Marge');clic('#menu');clic('#aide');mesure('Aide en marge');cle('Escape')
       clic('.row.recent');clic('#retour');test(fermer(),'retour de marge')
@@ -247,6 +350,8 @@ async function parcours(){
     test(tous('.row').length===1&&w.getComputedStyle(q('#typeEtat')).outlineStyle==='none','consultation')
     clic('.row');test(fermer()&&vue(q('#fiche'))&&!q('details[open]'),'lecture');mesure('Lecture')
     test(tous('#barres tr').length===4&&w.getComputedStyle(q('#barres .fall i')).backgroundColor==='rgb(195, 68, 25)','couleurs')
+    clic('#apparence');finir();test(vue(q('#fiche'))&&w.getComputedStyle(q('#barres .fall i')).backgroundColor==='rgb(255, 147, 103)','mission sombre sans perte')
+    clic('#apparence');finir()
     clic('#agrandir');mesure('Graphique');cle('Escape')
     await attendre(()=>!q('#relire').disabled);clic('#commandes');mesure('État');clic('#stop');mesure('Confirmation')
     test(d.activeElement===q('#non'),'annulation par défaut')
@@ -274,7 +379,7 @@ function fin(){
 cadre.onload=()=>{
  if(!cadre.contentDocument.getElementById('entrer'))return
  parcours().then(()=>{
-    if(scenario<4){scenario++;charger()}else fin()
+    if(scenario<6){scenario++;charger()}else fin()
  }).catch(e=>{erreurs.push([largeur,mode,e.message,e.stack].join(' '));fin()})
 }
 function charger(){cadre.srcdoc=page.replace('<head>',()=>'<head><script>('+hote.toString()+')()<\/script>')}

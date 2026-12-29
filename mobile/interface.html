@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{HASH}}'; style-src 'unsafe-inline'; font-src data:; connect-src {{CONNEXION}}; form-action 'none'; base-uri 'none'">
+<title>CAP · Essai mobile</title>
+<style>
+/*POLICES*/
+*{box-sizing:border-box}
+:root{--fond:#fff;--encre:#000;--second:#555;--ligne:#d8d8d8;--gris:#f4f4f4;color-scheme:light;font:100%/1.45 'Source Sans 3',sans-serif;color:var(--encre);background:var(--fond);-webkit-text-size-adjust:100%}
+:root.sombre{--fond:#000;--encre:#fff;--second:#aaa;--ligne:#272727;--gris:#141414;color-scheme:dark}
+body{margin:0 auto;max-width:38rem;padding:0 max(6vw,env(safe-area-inset-right)) max(2rem,env(safe-area-inset-bottom)) max(6vw,env(safe-area-inset-left));overflow-wrap:anywhere}
+@media(min-width:40rem){body{padding-left:2rem;padding-right:2rem}}
+button,input{font:inherit;color:inherit;background:transparent;border:0;padding:0}
+button{cursor:pointer;min-height:44px;min-width:44px;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:.45rem}
+button:active{opacity:.6}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;justify-content:space-between;position:sticky;z-index:2;top:0;background:var(--fond);padding:calc(.7rem + env(safe-area-inset-top)) 0 .65rem;border-bottom:1px solid var(--ligne)}
+#marque{width:3.85rem}
+#marque svg{width:100%;height:auto;display:block}
+#theme{margin-right:-.6rem}
+#menu{margin-left:auto;margin-right:1rem}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.55;flex:none}
+#marque svg{stroke:none}
+#menu svg{width:14px}
+#menu[aria-expanded=true] svg{transform:rotate(180deg)}
+nav{position:absolute;top:100%;right:0;width:min(17rem,100%);background:var(--fond);padding:.55rem 1rem;border:1px solid var(--ligne);box-shadow:0 .6rem 2rem #0001}
+nav button{display:flex;width:100%;justify-content:flex-start}
+main{padding-top:2.6rem}
+h1,h2,p{margin:0}
+h1,h2,.titre{font:400 2.1rem/1.21 'Libre Baskerville',Georgia,serif;letter-spacing:-.045em}
+h2{font-size:1.32rem;margin:1.8rem 0 .7rem}
+p{font-size:1.09rem;line-height:1.5}
+small,.gris{color:var(--second)}
+small{font-size:.96rem}
+.entete,.ligne,.meta{display:flex;align-items:center;justify-content:space-between;gap:.7rem}
+.entete{flex-wrap:wrap}
+#rechercher{margin-right:-.6rem}
+#filtre{margin-top:1rem;border:1px solid var(--second);border-radius:.5rem;padding:.65rem .85rem;width:100%;background:var(--fond)}
+#liste{margin-top:1.4rem;border-top:1px solid var(--encre)}
+.ligne{width:100%;text-align:left;padding:1.25rem 0;border-bottom:1px solid var(--ligne);display:flex}
+.titre{display:block;font-size:1.25rem;margin-bottom:.3rem;letter-spacing:-.03em}
+.ligne small{display:flex;align-items:center;gap:.46rem}
+.point{width:.46rem;height:.46rem;border:1px solid currentColor;border-radius:50%}
+.priorite .point{background:var(--encre)}
+.priorite small{color:var(--encre)}
+.ligne svg{width:18px}
+#aucun{margin-top:1.4rem}
+#fiche .meta{margin:.5rem 0 1.1rem;color:var(--second);flex-wrap:wrap}
+#fiche h1{font-size:1.87rem}
+#sujet{color:var(--second);margin-top:.7rem}
+#retour{margin:-1.6rem 0 .6rem -.2rem}
+#bloc{border-top:1px solid var(--ligne);margin-top:1.7rem}
+#bloc h2{margin-top:1.4rem}
+#choix{display:flex;flex-direction:column;gap:.4rem;margin-top:1.2rem}
+.principal,.secondaire{min-height:48px;border-radius:3rem;padding:.7rem 1rem;line-height:1.2}
+.principal{background:var(--encre);color:var(--fond)}
+.secondaire{border:1px solid var(--ligne)}
+#liaison{padding-top:6vh}
+#explication{margin:1rem 0;color:var(--second)}
+#numero{font-size:2.35rem;letter-spacing:.13em;font-variant-numeric:tabular-nums;margin:1rem 0}
+#statut{margin-top:1.2rem}
+#statut:empty{margin:0}
+footer{display:flex;align-items:center;justify-content:space-between;gap:.85rem;flex-wrap:wrap;margin-top:2.4rem;color:var(--second);font-size:.94rem}
+footer button{text-decoration:underline;text-underline-offset:.2rem}
+@media(max-width:350px){h1{font-size:1.8rem}.titre{font-size:1.14rem}}
+</style>
+</head>
+<body>
+<header>
+<button id="marque" aria-label="CAP · Sommaire">{{LOGO}}</button>
+<button id="menu" aria-controls="options" aria-expanded="false" hidden>Menu <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
+<button id="theme" aria-label="Mode sombre" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path fill="currentColor" stroke="none" d="M12 2.7a9.3 9.3 0 0 0 0 18.6Z"/></svg></button>
+<nav id="options" hidden aria-label="Menu des missions">
+<button id="toutes">Sommaire</button><button id="attentes">À décider</button>
+<button id="relire">Actualiser</button><button id="quitter">Fermer la session</button>
+</nav>
+</header>
+<main>
+<section id="liaison" hidden>
+<h1 id="accroche" tabindex="-1"></h1><p id="explication"></p>
+<p id="numero" aria-live="polite"></p><button id="suite" class="principal" hidden></button>
+</section>
+<section id="sommaire" hidden>
+<div class="entete"><h1 id="rubrique" tabindex="-1">Sommaire</h1>
+<button id="rechercher" aria-expanded="false" aria-controls="filtre" aria-label="Rechercher une mission"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg></button></div>
+<input id="filtre" type="search" aria-label="Filtrer par titre" autocomplete="off" placeholder="Rechercher une mission" hidden>
+<div id="liste"></div><p id="aucun" hidden>Aucune mission à afficher.</p>
+</section>
+<section id="fiche" hidden>
+<button id="retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> Sommaire</button>
+<div class="meta"><span id="etat"></span><span id="revision"></span></div>
+<h1 id="titre" tabindex="-1"></h1><p id="sujet"></p>
+<h2>Point de reprise</h2><p id="reprise"></p>
+<div id="bloc"><h2 id="legende"></h2><p id="question"></p><div id="choix"></div></div>
+</section>
+<p id="statut" role="status"></p>
+</main>
+<footer><span id="portee">Essai local · Missions fictives</span><button id="revoir" hidden>Recommencer</button></footer>
+<script>/*SCRIPT*/</script>
+<!-- {{LICENCES}} -->
+</body></html>

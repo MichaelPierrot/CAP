@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 2026-12-29 · CAP 0.3.4 · Démonstration multi-agents en développement
+
+**Origine** — Édition publique 0.3.1, révision 4775e37. **Responsable** — MichaelPierrot, avec assistance de Codex et revue de code avec Grok Build dans T3 Code.
+
+- Lecture et suivi sur Mac. Choix manuel du mode sombre, fiches et révisions locales, points de reprise, décisions attachées à une version, sauvegarde et restauration séparées, actualisation du bilan des échanges. Dossiers de démonstration distincts.
+- Expériences sur données fictives. Contributions et intervenants, import manuel, transmission sélective, gestion des branches de conversation, contrôle de format Claude et reprise après interruption. Aperçu mobile et banc QR limité à la boucle locale.
+- Site et documentation. Démonstration actualisée, trois nouveaux aperçus, présentation de l’objectif multi-agents et des outils utilisés. Le film initial et les voies de retour sont conservés.
+- Contrôles sur Mac. Suites Rust, Python et TypeScript, essais mobiles, navigation WebKit, comparaison des pages reconstruites et vérification des contenus publiables. Aucun export de compte, connecteur actif ou binaire natif livré. Licence CAP 1.0 inchangée.
+
 ## 2026-12-27 · CAP 0.3.1 · Ouverture du site
 
 **Origine** — Essai web 1, b80db32. **Responsable** — MichaelPierrot, avec assistance de Codex.

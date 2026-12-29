@@ -299,11 +299,15 @@ fn serie_json_unicode_et_limite() {
     );
 }
 
-fn avec_piece() -> (tempfile::TempDir, std::path::PathBuf, Value) {
+fn fil_avec_piece() -> Value {
     let mut f = fil();
     f["noeuds"][2]["pieces"] = json!(["Carnet.txt", "Carte.png", "Annexe.pdf"]);
     f["noeuds"][2]["role"] = json!("user");
     f["partiel"] = json!(true);
+    f
+}
+fn avec_piece() -> (tempfile::TempDir, std::path::PathBuf, Value) {
+    let f = fil_avec_piece();
     let (d, p) = essais(json!([f]));
     let (id, uid, brut): (String, String, String) = ouvrir(&p)
         .unwrap()
@@ -841,4 +845,220 @@ fn verification_autonome_des_copies_et_annexes() {
     )
     .unwrap();
     assert!(verifier_kit(d.path(), &m).is_err());
+}
+
+fn version_fil(f: &Value) -> Value {
+    let b = serde_json::to_vec(&json!([f])).unwrap();
+    cap_bibliotheque::echanges::empreintes(&b, &empreinte(&b)).unwrap()[0]["empreinte"].clone()
+}
+fn delta(
+    p: &std::path::Path,
+    dest: &std::path::Path,
+    lot: Value,
+    attendus: Value,
+    retraits: Value,
+) -> Result<Value, Box<dyn std::error::Error + Send + Sync>> {
+    let b = serde_json::to_vec(&lot)?;
+    let inv = serde_json::to_vec(
+        &json!({"format":1,"lot":empreinte(&b),"attendus":attendus,"retraits":retraits}),
+    )?;
+    cap_bibliotheque::echanges::actualiser(
+        p,
+        &empreinte(&fs::read(p)?),
+        dest,
+        &b,
+        &inv,
+        &empreinte(&inv),
+    )
+}
+#[test]
+fn actualisation_selective_stable_et_rejouable() {
+    let mut f = fil();
+    f["noeuds"][0]["parties"][0] = json!("ancienmot");
+    let mut retire = fil();
+    retire["titre"] = json!("retiremot");
+    let stable = fil();
+    let nouveau = fil();
+    let (d, p) = essais(json!([f, retire, stable]));
+    let original = fs::read(&p).unwrap();
+    let id = |p: &std::path::Path, x: &Value| -> (String, String) {
+        ouvrir(p).unwrap().query_row("SELECT fil,noeud.id FROM noeud JOIN fil ON fil.id=noeud.fil WHERE fil.source=? AND noeud.source='a'",[x["source"].as_str().unwrap()],|r|Ok((r.get(0)?,r.get(1)?))).unwrap()
+    };
+    let mut g = f.clone();
+    g["noeuds"][0]["parties"][0] = json!("nouveaumot");
+    g["date"] = json!(3.0);
+    let lot = json!([nouveau, g]);
+    let attendu = json!([{"source":f["source"],"avant":version_fil(&f),"apres":version_fil(&g)},{"source":nouveau["source"],"avant":null,"apres":version_fil(&nouveau)}]);
+    let retraits = json!([retire["source"]]);
+    let q = d.path().join("suite");
+    let z = d.path().join("rejeu");
+    let jouer = |p: &std::path::Path, q: &std::path::Path| {
+        delta(p, q, lot.clone(), attendu.clone(), json!([])).unwrap()
+    };
+    let purge = d.path().join("exclusions");
+    let retrait = delta(&p, &purge, json!([]), json!([]), retraits).unwrap();
+    assert_eq!(retrait["nouveauxRetraits"], 1);
+    let recu = jouer(&purge, &q);
+    assert_eq!(recu["sha256"], empreinte(&fs::read(&q).unwrap()));
+    assert_eq!(
+        (recu["modifies"].as_u64(), recu["total"].as_u64()),
+        (Some(2), Some(3))
+    );
+    assert_eq!(id(&p, &f), id(&q, &g));
+    assert_eq!(id(&p, &stable), id(&q, &stable));
+    let c = ouvrir(&q).unwrap();
+    let nb = |s| consulter(&c, &["echanges", "liste", "", s, "0"]).unwrap()["total"].clone();
+    assert_eq!(nb("nouveaumot"), 1);
+    assert_eq!(nb("ancienmot"), 0);
+    assert_eq!(nb("retiremot"), 0);
+    assert_eq!(
+        consulter(&c, &["echanges", "bilan"]).unwrap()["retraits"],
+        1
+    );
+    assert_eq!(jouer(&q, &z)["publication"], false);
+    assert_eq!(fs::read(&p).unwrap(), original);
+    let b = serde_json::to_vec(&json!([retire])).unwrap();
+    assert!(
+        cap_bibliotheque::echanges::prolonger(
+            &q,
+            &empreinte(&fs::read(&q).unwrap()),
+            &z,
+            &b,
+            &empreinte(&b)
+        )
+        .is_err()
+    );
+    assert!(
+        delta(
+            &q,
+            &z,
+            json!([retire]),
+            json!([{"source":retire["source"],"apres":version_fil(&retire)}]),
+            json!([])
+        )
+        .is_err()
+    );
+    assert!(!z.exists());
+}
+#[test]
+fn divergence_omission_retrait_et_collision() {
+    let f = fil();
+    let (d, p) = essais(json!([f]));
+    let q = d.path().join("suite");
+    let avant = fs::read(&p).unwrap();
+    let mut g = f.clone();
+    g["titre"] = json!("Second");
+    let a = json!({"source":f["source"],"avant":version_fil(&f),"apres":version_fil(&g)});
+    let r = json!([f["source"]]);
+    let refus = |l, h, s| {
+        assert!(delta(&p, &q, l, h, s).is_err());
+        assert!(!q.exists());
+    };
+    refus(json!([]), json!([a]), json!([]));
+    refus(json!([g, g]), json!([a, a]), json!([]));
+    refus(json!([]), json!([]), json!([f["source"], f["source"]]));
+    let mut ancien = a.clone();
+    ancien["avant"] = json!(empreinte(b"autre"));
+    refus(json!([g]), json!([ancien]), json!([]));
+    g["noeuds"].as_array_mut().unwrap().pop();
+    let mut incomplet = a.clone();
+    incomplet["apres"] = version_fil(&g);
+    refus(json!([g]), json!([incomplet]), json!([]));
+    let recu = delta(&p, &q, json!([]), json!([]), r.clone()).unwrap();
+    assert_eq!(recu["total"], 0);
+    let c = ouvrir(&q).unwrap();
+    assert_eq!(consulter(&c, &["echanges", "domaines"]).unwrap(), json!([]));
+    assert!(delta(&p, &q, json!([]), json!([]), r).is_err());
+    assert_eq!(fs::read(&p).unwrap(), avant);
+}
+#[test]
+fn actualiser_conserve_les_pieces_validees_et_refuse_leur_substitution() {
+    let (d, p, ajouts) = avec_piece();
+    let mut f = fil_avec_piece();
+    f["source"] = ouvrir(&p)
+        .unwrap()
+        .query_row("SELECT source FROM fil", [], |r| r.get::<_, String>(0))
+        .unwrap()
+        .into();
+    let b = serde_json::to_vec(&ajouts).unwrap();
+    let q = d.path().join("documente");
+    assert!(
+        cap_bibliotheque::echanges::documenter(
+            &p,
+            &empreinte(&fs::read(&p).unwrap()),
+            &q,
+            &b,
+            &empreinte(&b)
+        )
+        .unwrap()
+    );
+    let mut g = f.clone();
+    g["titre"] = json!("Autre titre");
+    let z = d.path().join("nouveau");
+    let appliquer = |g: &Value| {
+        delta(
+            &q,
+            &z,
+            json!([g]),
+            json!([{"source":g["source"],"avant":version_fil(&f),"apres":version_fil(g)}]),
+            json!([]),
+        )
+    };
+    let mut autre = g.clone();
+    autre["noeuds"][2]["pieces"][0] = json!("Inconnu.txt");
+    assert!(appliquer(&autre).is_err());
+    assert!(!z.exists());
+    assert_eq!(appliquer(&g).unwrap()["publication"], true);
+    let trouve = consulter(
+        &ouvrir(&z).unwrap(),
+        &["echanges", "liste", "", "lagon", "0"],
+    )
+    .unwrap();
+    assert_eq!(trouve["total"], 1);
+    assert_eq!(trouve["fils"][0]["titre"], "Autre titre");
+}
+#[test]
+fn retrait_prioritaire_meme_si_ajout_invalide_et_ancienne_reference() {
+    let (d, p, h, v) = dossier_document();
+    let f = v[0]["fil"].as_str().unwrap();
+    let u = v[0]["noeud"].as_str().unwrap();
+    let lire = ["echanges", "lire", f, u, ""];
+    let piece = ["echanges", "ouvrir", f, u, "0", "0"];
+    let avant = placer(&p, &h, v.clone()).unwrap();
+    assert!(avant.lire(&lire).is_ok() && avant.lire(&piece).is_ok());
+    drop(avant);
+    let source: String = ouvrir(&p)
+        .unwrap()
+        .query_row("SELECT source FROM fil", [], |r| r.get(0))
+        .unwrap();
+    let q = d.path().join("filtre.sqlite");
+    let z = d.path().join("rejeu.sqlite");
+    let retirer = |p: &std::path::Path, q: &std::path::Path| {
+        delta(
+            p,
+            q,
+            json!([{"errone":true}]),
+            json!([{"source":source,"apres":"invalide"}]),
+            json!([source]),
+        )
+        .unwrap()
+    };
+    let recu = retirer(&p, &q);
+    assert_eq!(recu["retraitsSeuls"], true);
+    assert_eq!(recu["differes"], 1);
+    assert_eq!(recu["modifies"], 0);
+    let sha = recu["sha256"].as_str().unwrap();
+    assert!(Lecteur::nouveau(&p, sha).is_err());
+    assert!(placer(&q, sha, v.clone()).is_err());
+    let apres = placer(&q, sha, json!([])).unwrap();
+    assert!(apres.lire(&lire).is_err());
+    assert!(apres.lire(&piece).is_err());
+    assert_eq!(
+        apres
+            .lire(&["echanges", "liste", "", "digue", "0"])
+            .unwrap()["total"],
+        0
+    );
+    assert_eq!(retirer(&q, &z)["publication"], false);
+    assert!(!z.exists());
 }

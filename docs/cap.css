@@ -55,3 +55,6 @@ footer p{flex-basis:100%}
 @media(max-width:375px){nav{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem}nav a{justify-content:center;min-height:2.4rem}.top{width:92vw}}
 @media(max-height:460px){.invitation{padding-top:.4rem}.invitation .notice{line-height:1.3;font-size:.85rem}}
 @media(prefers-reduced-motion:reduce){.statement em:after{transition:none}}
+.parcours{padding-left:1.35rem;margin:1.5rem 0}
+.parcours li{padding-left:.4rem;margin:0 0 1.25rem}
+.parcours a{display:inline-block;font-weight:600;margin-bottom:.2em}

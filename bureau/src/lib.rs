@@ -22,6 +22,7 @@ pub struct Message {
 pub enum Canal {
     Lecture,
     Bibliotheque,
+    Suivi,
     Commande,
     Arret,
     Secours,
@@ -38,8 +39,10 @@ pub fn decoder(s: &str) -> Result<Message, Option<u32>> {
     struct Entete {
         id: u32,
     }
-    if s.len() <= 1024
+    if s.len() <= 32768
         && let Ok(m) = serde_json::from_str::<Message>(s)
+        && (s.len() <= 1024
+            || matches!(decomposer(&m.args).as_slice(),["suivi","enregistrer",f] if f.len()<=24576))
     {
         return if m.id > 0 { Ok(m) } else { Err(Some(0)) };
     }
@@ -95,6 +98,14 @@ pub fn canal_fenetre(a: &[&str], archive: bool, seule: bool) -> Option<Canal> {
     canal(a, archive)
 }
 pub fn canal(a: &[&str], archive: bool) -> Option<Canal> {
+    if !archive
+        && (matches!(
+            a,
+            ["suivi", "liste" | "sauvegarder"] | ["suivi", "enregistrer", _]
+        ) || matches!(a,["suivi","restaurer",h] if cap_coeur::observations::sha(h)))
+    {
+        return Some(Canal::Suivi);
+    }
     if a.len() > 7
         || a.iter()
             .any(|s| s.len() > 96 || s.chars().any(char::is_control))
@@ -257,11 +268,23 @@ pub fn lire_copie(p: &Path, h: &str) -> Option<Value> {
 pub struct Dernier(PathBuf);
 impl Dernier {
     pub fn local() -> Option<Self> {
-        let racine = directories::BaseDirs::new()?.cache_dir().join("Cap");
+        let racine = directories::BaseDirs::new()?.cache_dir().join("Cap-Demo");
         Some(Self(racine))
     }
     pub fn lire(&self) -> Option<String> {
-        let chemin = self.0.join("dernier.json");
+        self.preference("dernier.json").filter(|s| cle_valide(s))
+    }
+    pub fn sombre(&self) -> bool {
+        self.preference("apparence").as_deref() == Some("sombre")
+    }
+    pub fn apparence(&self, valeur: &str) -> std::io::Result<()> {
+        if !matches!(valeur, "clair" | "sombre") {
+            return Err(std::io::Error::other("Apparence invalide"));
+        }
+        self.ecrire("apparence", valeur)
+    }
+    fn preference(&self, nom: &str) -> Option<String> {
+        let chemin = self.0.join(nom);
         if !self.0.symlink_metadata().ok()?.is_dir() {
             return None;
         }
@@ -271,12 +294,15 @@ impl Dernier {
             .take(161)
             .read_to_string(&mut s)
             .ok()?;
-        cle_valide(&s).then_some(s)
+        Some(s)
     }
     pub fn retenir(&self, cle: &str) -> std::io::Result<()> {
         if !cle_valide(cle) {
             return Err(std::io::Error::other("Identité invalide"));
         }
+        self.ecrire("dernier.json", cle)
+    }
+    fn ecrire(&self, nom: &str, cle: &str) -> std::io::Result<()> {
         let mut options = fs::DirBuilder::new();
         #[cfg(unix)]
         {
@@ -287,7 +313,7 @@ impl Dernier {
         if !self.0.symlink_metadata()?.is_dir() {
             return Err(std::io::Error::other("Cache indisponible"));
         }
-        let dst = self.0.join("dernier.json");
+        let dst = self.0.join(nom);
         let tmp = self.0.join(format!(
             ".{}-{}",
             std::process::id(),
@@ -328,7 +354,10 @@ pub fn consulter_bibliotheque(d: &Path, a: &[&str]) -> Option<String> {
 }
 
 pub fn cle_valide(cle: &str) -> bool {
-    if let Some(id) = cle.strip_prefix("fiche/") {
+    if let Some(id) = cle
+        .strip_prefix("fiche/")
+        .or_else(|| cle.strip_prefix("suivi/"))
+    {
         return cap_bibliotheque::catalogue::identifiant(id);
     }
     cle.split_once(':').is_some_and(|(m, g)| {
@@ -557,6 +586,35 @@ mod tests {
 #[cfg(test)]
 mod delais {
     use super::*;
+    #[test]
+    fn suivi_reserve_au_paquet_et_preferences_separees() {
+        let d = tempfile::tempdir().unwrap();
+        let cache = Dernier(d.path().join("local"));
+        assert!(!cache.sombre());
+        cache.retenir("demo:1").unwrap();
+        cache.apparence("sombre").unwrap();
+        assert!(Dernier(cache.0.clone()).sombre());
+        assert_eq!(cache.lire().as_deref(), Some("demo:1"));
+        assert!(cache.apparence("auto").is_err());
+        cache.apparence("clair").unwrap();
+        assert!(!cache.sombre());
+        let h = "a".repeat(64);
+        assert!(canal(&["suivi", "restaurer", "../"], false).is_none());
+        for a in [
+            &["suivi", "liste"][..],
+            &["suivi", "enregistrer", "{}"],
+            &["suivi", "sauvegarder"],
+            &["suivi", "restaurer", &h],
+        ] {
+            assert_eq!(canal_fenetre(a, false, false), Some(Canal::Suivi));
+            for (archive, seule) in [(true, false), (true, true), (false, true)] {
+                assert!(canal_fenetre(a, archive, seule).is_none());
+            }
+        }
+        let t = json!({"id":8,"args":["suivi","enregistrer","x".repeat(9000)]}).to_string();
+        assert!(decoder(&t).is_ok());
+        assert!(decoder(&t.replace("suivi", "v1")).is_err());
+    }
     #[test]
     fn trames_refusees_et_identifiant() {
         let s = format!(r#"{{"id":17,"args":["{}"]}}"#, "x".repeat(1025));
