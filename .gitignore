@@ -27,3 +27,7 @@
 *.icns
 *.car
 /objets/
+
+# Banc de reprise / recovery test keys
+agent.der
+cap-recovery-*/

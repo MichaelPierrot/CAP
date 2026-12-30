@@ -2,6 +2,14 @@
 
 [Français](CHANGELOG.md)
 
+## 2026-12-30 · CAP-150A · Task recovery experiment
+
+Based on 88366f1. Maintained by MichaelPierrot with Codex assistance.
+
+- Added a standalone offline experiment with 61 checks for four interruptions. The supervised cloud trial is documented separately.
+- Updated both guides, the website and the French search film. Added a roadmap, an architecture overview and a guide to the tools and agents.
+- The 0.3.4 demo, its Mac package and its data format are unchanged. No account connection or migration is required.
+
 ## 2026-12-29 · CAP 0.3.4 · Bilingual edition
 
 Based on 174efff. Maintained by MichaelPierrot, with Codex assistance.

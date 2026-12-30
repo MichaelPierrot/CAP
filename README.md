@@ -5,7 +5,11 @@
   <p><a href="https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/Essayer-CAP.html"><strong>Télécharger la démonstration</strong></a>　·　<a href="https://github.com/MichaelPierrot/CAP/issues/new?template=retour.yml"><strong>Donner un retour</strong></a></p>
 </div>
 
+**CAP · La mémoire d’une mission menée avec plusieurs IA**
+
 **CAP · 0.3.4 · Version de démonstration en cours de développement**
+
+[Feuille de route](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Outils et agents](ECOSYSTEM.md) · [Rejouer une interruption](experiments/recovery/README.md)
 
 [Télécharger CAP Demo pour Mac](https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/CAP-Demo-0.3.4-macOS-arm64.zip) · Apple Silicon · macOS 15 ou ultérieur · [Construction et historique](mac/DEMO.md)
 
@@ -15,7 +19,7 @@ SHA-256 · `a06879fec22dd287cfd890e86efdef6139f56ee6fd62b775089b1d728e422863`
 
 Une recherche commence dans ChatGPT. Claude relève une source manquante. Une correction arrive dans Slack. Deux semaines plus tard, quelle réponse a été retenue, sur quel document s’appuie-t-elle et que reste-t-il à vérifier ?
 
-CAP vise à réunir, sur l’appareil de l’utilisateur, le travail d’une même mission mené avec plusieurs assistants et agents. On doit pouvoir retrouver un passage dans son contexte, distinguer les versions, voir qui a proposé quoi et choisir les seuls éléments à transmettre pour poursuivre ailleurs. **La personne qui mène la mission garde la décision.**
+CAP vise à garder le fil d’une mission entre plusieurs assistants, conversations et appareils. Retrouvez les sources sur votre appareil, comparez les avis contradictoires, conservez vos décisions et choisissez ce que l’agent suivant pourra recevoir. Après une interruption, vous devez pouvoir savoir ce qui a été fait avant d’autoriser une nouvelle tentative. **Vous décidez qui peut agir et ce qui peut être transmis.**
 
 Dans le lecteur, **EN** ou **FR** en haut à gauche change la langue de l’interface, y compris la phrase sous CAP. La touche **L** fait la même chose hors des champs de saisie. Les textes consultés, les brouillons, la recherche et le choix clair ou sombre restent en place. Chaque édition propose ses propres exemples fictifs, en [français](https://michaelpierrot.github.io/CAP/) ou en [anglais](https://michaelpierrot.github.io/CAP/en/).
 
@@ -34,32 +38,26 @@ Ces parcours utilisent des données fictives. Les deux vues multi-agents illustr
 
 ## Ce qui fonctionne et ce qui reste à faire
 
-**Dans les sources 0.3.4**, le lecteur local permet de consulter des échanges et leurs pièces. Le paquet Mac comprend le choix manuel clair ou sombre, des fiches de mission avec historique, un point de reprise, les questions « À décider » et la sauvegarde du suivi avec restauration dans un dossier neuf. Les exécutables natifs ne sont pas distribués ici.
+| État | Ce que vous pouvez vérifier |
+|---|---|
+| Disponible · 0.3.4 | Explorer 12 échanges fictifs, changer de langue et de mode d’affichage dans les démos web et Mac. |
+| Expérimental · sources publiques | [Rejouer quatre interruptions](experiments/recovery/README.md) entre deux postes locaux. Exécuter 61 contrôles hors ligne. |
+| Vérifié en essai supervisé | Un Mac et un environnement Cloud ont échangé trois ordres et trois consultations. Deux missions confirmées, deux bloquées. Aucun ordre renvoyé. |
+| En développement | Relier au lecteur l’historique des contributions, les preuves et les droits en vigueur. |
+| Prévu | Reprendre une mission après l’arrêt du superviseur lui-même. |
+| À étudier | Une application iOS native. L’aperçu mobile utilise des données fictives. |
+
+L’essai supervisé a utilisé un compte commun et des données fictives. Le Mac est resté allumé. Le lecteur n’envoie aucune mission à des agents externes.
+
+**Dans les sources 0.3.4**, le lecteur local permet de consulter des échanges et leurs pièces. Le paquet Mac comprend le choix manuel clair ou sombre, des fiches de mission avec historique, un point de reprise, les questions « À décider » et la sauvegarde du suivi avec restauration dans un dossier neuf. Le ZIP public contient uniquement CAP Demo. Les fonctions du lecteur complet ne sont pas toutes incluses.
 
 **En expérimentation**, le registre distingue une contribution originale, ses versions et ses copies relayées. Un texte identique ne suffit pas à prouver qu’il s’agit du même travail. Une branche de conversation reste distincte même si deux réponses se ressemblent. La sonde Claude vérifie un format sur des exemples précis. Le rapprochement des branches avec les exports et l’affichage dans le lecteur sont encore à développer.
 
-**Prochaines étapes** — Vérifier les formats d’export, relier les contributions aux sources autorisées et tester les reprises après interruption. Viendront ensuite une consultation privée dans Safari, un pupitre pour suivre les missions et une table lumineuse pour comparer des documents côte à côte. Une application iOS native est envisagée. Le banc QR actuel se limite au Mac.
+La [feuille de route](ROADMAP.md) détaille les résultats de chaque étape et les questions ouvertes.
 
 ## Dans quel cadre CAP est testé
 
-Les outils ci-dessous ont des rôles différents dans les essais et la fabrication de CAP. **Cette liste ne décrit pas des connecteurs déjà disponibles.**
-
-| Outil | Usage dans le projet |
-|---|---|
-| [ChatGPT et son assistant dot](https://chatgpt.com/dots/) · OpenAI | Échanges, recherche et suivi d’une mission entre plusieurs conversations. |
-| [Codex](https://openai.com/codex/) · OpenAI | Développement, tests et reprise du travail entre le Mac et le Cloud. |
-| [Claude](https://claude.ai/) · Anthropic | Étude des exports, notamment après modification d’une question et en présence d’une pièce jointe. |
-| [Muse](https://www.meta.com/help/superintelligence/2225571704857152/) · Meta | Recherche complémentaire et comparaison des résultats de plusieurs assistants. Les exports de Meta AI sont à étudier séparément. |
-| [Grok Bot](https://docs.grok.com/grok-bot/slack) et [Grok Build](https://docs.grok.com/build/agents-window/integrations/slack) · SpaceXSI | Distinguer le travail de l’agent, l’outil qui le relaie et le message visible dans Slack. Grok Build sert également à la revue technique. |
-| [T3 Code](https://t3.codes/) | Soumettre les changements à une seconde lecture avec Grok Build, corriger si nécessaire et rejouer les tests. |
-| [Notion](https://www.notion.com/) | Tenir un journal par projet avec les décisions, les preuves et le prochain point de reprise. |
-| [Slack](https://slack.com/) | Coordonner les travaux, retrouver une réponse dans son fil et vérifier son attribution. |
-| [Hermes Agent](https://hermes-agent.nousresearch.com/) | Étudier la reprise de sessions locales et signaler les éléments laissés de côté lors de la conversion. |
-| [LM Studio](https://lmstudio.ai/) | Piste pour les conversations locales et une future aide au classement sur l’appareil. Aucun modèle lancé par la démonstration. |
-| [Zotero](https://www.zotero.org/) | Étudier le lien entre une citation, sa notice bibliographique et le document réellement disponible. |
-| [GitHub](https://github.com/MichaelPierrot/CAP) | Historique des sources publiques, démonstration et retours d’essai. |
-
-**Où sont les données ?** CAP s’appuie sur SQLite pour les bases locales et FTS5 pour la recherche dans le texte. Tantivy sert à des essais comparatifs. Les documents et les références sont suivis séparément. Connaître le titre d’une pièce ne signifie pas que CAP en possède une copie. Les outils de collaboration ci-dessus ne sont pas requis pour ouvrir les exemples.
+[Rôles et outils](ECOSYSTEM.md) · ChatGPT et son assistant dot, Codex, Claude, Google Antigravity, Gemini, Muse, Grok, Grok Bot, Grok Build, T3 Code, Hermes Agent, LM Studio, Notion, Slack, Zotero et GitHub. **Ces outils participent au travail ou aux recherches sur CAP. La démonstration ne demande aucun compte connecté.**
 
 ## Parcours guidé dans le lecteur
 
@@ -121,7 +119,7 @@ Le [guide du Dock](mac/DOCK.md) décrit une construction historique de la 0.3.1.
 
 Après `npm test`, exécuter `node tests/site.mjs` depuis la racine. Le contrôle reconstruit les pages dans un dossier temporaire sous `target`, compare leurs octets et vérifie les liens, les licences des polices et les restrictions de chargement. Les deux exemples multi-agents nécessitent également les dépendances Rust disponibles hors ligne.
 
-- [Essai autonome](demo/construire.mjs) et [version web](demo/web.mjs) utilisent le même [jeu fictif](demo/simulation.js). Le film muet de 37 secondes présente la recherche telle qu’elle apparaissait en 0.3.1.
+- [Essai autonome](demo/construire.mjs) et [version web](demo/web.mjs) utilisent le même [jeu fictif](demo/simulation.js). Les deux films de recherche montrent la version 0.3.4 en 37 secondes.
 - [Aperçus](demo/apercus.mjs) exécute les exemples Rust [contributions](coeur/examples/contributions.rs) et [poursuivre](bibliotheque/examples/poursuivre.rs) avec des données fictives, dont la [fiche à transmettre](demo/fiche.json). Les pages reprennent leurs résultats à l’exception de l’identifiant aléatoire du reçu. Le troisième aperçu utilise quatre missions en mémoire.
 - [Version anglaise](demo/english.mjs) — `node demo/english.mjs target/anglais` dans une destination neuve génère le lecteur et les trois aperçus à partir des démonstrations françaises et des exemples traduits. Le [lexique de l’interface](ui/en.json) est embarqué localement. Les [guides en anglais](README.en.md) couvrent aussi la compilation et les conditions d’utilisation.
 - Le [banc mobile](mobile/) sert à vérifier l’association temporaire sur la boucle locale du Mac. L’aperçu publié ne se connecte à aucun appareil.

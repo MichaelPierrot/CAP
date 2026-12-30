@@ -6,7 +6,11 @@
   <p><a href="https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/Try-CAP.html"><strong>Download the demo</strong></a>　·　<a href="https://github.com/MichaelPierrot/CAP/issues/new?template=feedback.yml">Give public feedback</a></p>
 </div>
 
+**CAP · A shared memory for work with several AI assistants**
+
 **CAP · 0.3.4 · Demo under development**
+
+[Roadmap](ROADMAP.en.md) · [Architecture](ARCHITECTURE.en.md) · [Tools and agents](ECOSYSTEM.en.md) · [Run the recovery experiment](experiments/recovery/README.en.md)
 
 [Download CAP Demo for Mac](https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/CAP-Demo-0.3.4-macOS-arm64.zip) · Apple Silicon · macOS 15+ · [Build guide and change log](mac/DEMO.md)
 
@@ -16,7 +20,7 @@ SHA-256 · `a06879fec22dd287cfd890e86efdef6139f56ee6fd62b775089b1d728e422863`
 
 You start researching a question in ChatGPT. Claude spots a missing source. A correction arrives in Slack. Two weeks later, which answer did you keep? Which document supports it? What still needs checking?
 
-CAP aims to bring the work of several assistants and agents together on your own device. You can trace a passage back to its context, distinguish versions, see who proposed what and choose exactly what to pass on. **You make the decisions.**
+CAP aims to keep a project moving across assistants, conversations and devices. Keep the original sources on your device, compare conflicting proposals, record what you decided and choose what the next agent may receive. If a task stops, you should be able to tell what was done before authorising another attempt. **You decide who can act and what can be shared.**
 
 Use **FR** or **EN** in the top left to switch the interface language. The **L** key does the same outside input fields. Your documents, drafts, search and colour mode stay in place. The [English](https://michaelpierrot.github.io/CAP/en/) and [French](https://michaelpierrot.github.io/CAP/) editions have separate sample texts.
 
@@ -35,32 +39,26 @@ All data is fictional. Two multi-agent previews display results precomputed by t
 
 ## Available now and planned
 
-**In the 0.3.4 source**, the local reader can display conversations and their attachments. The Mac build has a manual light or dark setting, mission records with history, resume points, pending decisions and tracking backups that restore to a fresh folder. Native binaries are not distributed here.
+| Status | What you can check |
+|---|---|
+| Available · 0.3.4 | Explore 12 fictional conversations, switch language and colour mode. The web and Mac demos use sample data. |
+| Experimental · public code | [Replay four interruptions](experiments/recovery/README.en.md) using two local processes. Run 61 checks offline. |
+| Verified in a supervised trial | A Mac and a cloud environment exchanged three orders and three queries. Two tasks were confirmed, two were blocked. No order was resent. |
+| In development | Connect the contribution history, evidence and current permissions to the reader. |
+| Planned | Recover after the supervisor itself stops. |
+| Under consideration | A native iOS app. The mobile preview uses sample data. |
+
+The supervised trial used fictional data and a shared account. The Mac stayed on. The reader does not send tasks to external agents.
+
+**In the 0.3.4 source**, the local reader can display conversations and their attachments. The Mac build has a manual light or dark setting, mission records with history, resume points, pending decisions and tracking backups that restore to a fresh folder. The public ZIP contains CAP Demo with a subset of the full reader’s features.
 
 **Experimental work** distinguishes original contributions, revisions and relayed copies. Identical text alone cannot establish that two records represent one contribution. Conversation branches remain distinct even if replies look alike. A Claude format probe checks specific examples. Linking branches to exports and displaying them in the reader are still in development.
 
-**Next steps** include checking export formats, linking contributions to authorised sources and testing recovery after interruption. Later plans include private viewing in Safari, a mission dashboard and a light table for comparing documents side by side. A native iOS app is under consideration. The QR test currently runs on the Mac alone.
+See the [roadmap](ROADMAP.en.md) for what each trial established and which questions remain open.
 
 ## Tools we use
 
-These are development and testing tools. **A listing here does not imply a working connector.**
-
-| Tool | Role |
-|---|---|
-| [ChatGPT and its dot assistant](https://chatgpt.com/dots/) · OpenAI | Explore ideas, research questions and follow a mission across conversations. |
-| [Codex](https://openai.com/codex/) · OpenAI | Develop, test and resume work between Mac and cloud environments. |
-| [Claude](https://claude.ai/) · Anthropic | Study export formats after editing a question or adding an attachment. |
-| [Muse](https://www.meta.com/help/superintelligence/2225571704857152/) · Meta | Compare independent research results. Meta AI exports require separate study. |
-| [Grok Bot](https://docs.grok.com/grok-bot/slack) and [Grok Build](https://docs.grok.com/build/agents-window/integrations/slack) · SpaceXSI | Distinguish the contributing agent, the relay and the message displayed in Slack. Grok Build also supports technical review. |
-| [T3 Code](https://t3.codes/) | Review changes with Grok Build, apply corrections and repeat tests. |
-| [Notion](https://www.notion.com/) | Keep a project log of decisions, evidence and the next step. |
-| [Slack](https://slack.com/) | Coordinate work, find a reply in its original thread and check attribution. |
-| [Hermes Agent](https://hermes-agent.nousresearch.com/) | Explore local session recovery and identify information lost during conversion. |
-| [LM Studio](https://lmstudio.ai/) | Explore local conversations and future on-device classification. The demo runs no model. |
-| [Zotero](https://www.zotero.org/) | Explore links between a citation, its bibliographic record and the available document. |
-| [GitHub](https://github.com/MichaelPierrot/CAP) | Host public source history, the demo and feedback. |
-
-CAP uses SQLite for local databases and FTS5 for full-text search. Tantivy is used in comparison tests. Document references and actual files are tracked separately. A title alone does not establish that CAP holds a copy. You can run the examples without the collaboration tools listed above.
+[Roles and tools](ECOSYSTEM.en.md) · ChatGPT and its dot assistant, Codex, Claude, Google Antigravity, Gemini, Muse, Grok, Grok Bot, Grok Build, T3 Code, Hermes Agent, LM Studio, Notion, Slack, Zotero and GitHub. **These tools contribute to development or research. The demo requires no connected account.**
 
 ## Your first two minutes
 
@@ -120,7 +118,7 @@ The [Dock guide](mac/DOCK.en.md) describes a historical 0.3.1 build. The general
 
 Run `npm test` then `node tests/site.mjs` at the repository root. Checks rebuild the demos under `target`, compare bytes and verify links, font licenses and loading restrictions. Both multi-agent examples need Rust dependencies available offline.
 
-- The [standalone](demo/construire.mjs) and [web](demo/web.mjs) builds share the same [fictional data](demo/simulation.js). The original French search film shows 0.3.1. Its English counterpart uses 0.3.4.
+- The [standalone](demo/construire.mjs) and [web](demo/web.mjs) builds share the same [fictional data](demo/simulation.js). Both 37-second search films show 0.3.4.
 - [Previews](demo/apercus.mjs) run the Rust [contribution](coeur/examples/contributions.rs) and [handoff](bibliotheque/examples/poursuivre.rs) examples using fictional data, including the [sample record](demo/fiche.json). Results omit the random receipt identifier. The third preview uses four missions in memory.
 - Run `node demo/english.mjs target/english` with a fresh destination to reproduce the [English edition](demo/english.mjs) from the French demos. The [interface dictionary](ui/en.json) is bundled locally. It works offline and leaves source material in its original language.
 - The [mobile test bench](mobile/) checks temporary pairing over Mac loopback. The published preview connects to no device.

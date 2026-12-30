@@ -100,3 +100,22 @@ exiger.ok(texte('README.md').includes('src="'+bandeau+'" width="460" alt="CAP ·
 exiger.deepEqual(Array.from(lire(bandeau).subarray(0,8)),[137,80,78,71,13,10,26,10])
 for(const f of ['README.md','.github/ISSUE_TEMPLATE/retour.yml'])exiger.doesNotMatch(texte(f),/phare/i)
 console.log('OK · assemblage, liens, licence des polices, identité, confidentialité, empreinte du script')
+
+// Keep the two editions and the offline example discoverable together.
+for(const suffixe of ['.md','.en.md']){
+    const accueil=texte(suffixe==='.md'?'docs/index.html':'docs/en/index.html')
+    const guide=texte('README'+suffixe)
+    for(const nom of ['ARCHITECTURE','ECOSYSTEM','ROADMAP','experiments/recovery/README']){
+        const lien=nom+suffixe
+        exiger.ok(guide.includes(']('+lien+')')&&existe(lien),lien)
+        if(nom!=='ARCHITECTURE')exiger.ok(accueil.includes('/blob/main/'+lien+'"'),lien)
+    }
+    for(const outil of ['Claude','Google Antigravity','Gemini','Codex','Grok Build','Zotero']){
+        exiger.ok(texte('ECOSYSTEM'+suffixe).includes(outil),outil)
+    }
+    for(const page of [accueil,guide,texte('ROADMAP'+suffixe)]){
+        exiger.ok(page.includes('0.3.4')&&page.includes('61'))
+    }
+    exiger.ok(texte('experiments/recovery/README'+suffixe).includes('node experiments/recovery/check.mjs'))
+}
+console.log('OK · FR / EN · 0.3.4 · documents et accès au banc de reprise')

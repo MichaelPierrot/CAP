@@ -2,6 +2,14 @@
 
 [English](CHANGELOG.en.md)
 
+## 2026-12-30 · CAP-150A · Expérience de reprise des missions
+
+Révision de départ 88366f1. MichaelPierrot, avec assistance de Codex.
+
+- Ajout d’une expérience autonome hors ligne et de 61 contrôles sur quatre interruptions. L’essai supervisé entre un Mac et le Cloud est décrit séparément.
+- Révision des deux guides, du site et du film français de recherche. Ajout d’une feuille de route, d’une présentation de l’architecture et d’un guide des outils et agents.
+- Démo 0.3.4, paquet Mac et format des données inchangés. Aucun compte à connecter ni migration à effectuer.
+
 ## 2026-12-29 · CAP 0.3.4 · Édition bilingue
 
 **Origine** — 174efff. **Responsable** — MichaelPierrot, avec assistance de Codex.

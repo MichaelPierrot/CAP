@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; media-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="alternate" hreflang="fr" href="../index.html">
 <title>CAP · The future has a memory.</title>
-<meta name="description" content="Find a conversation, compare contributions from different AI assistants and hand work over. Try four free demos with fictional data.">
+<meta name="description" content="Follow a task across AI assistants, compare sources and decide what to share. Try CAP 0.3.4 and explore a separate offline recovery experiment.">
 <link rel="icon" href="../CAP-Seuil.svg">
 <link rel="stylesheet" href="../cap.css?v=2">
 </head><body>
@@ -22,10 +22,10 @@
 </div></section>
 <section id="projet" class="texte"><h2>Why CAP?</h2>
 <div><p>An idea in ChatGPT, a check in Claude, a decision in Slack. Weeks later, which version did you choose? What still needs to be done?</p>
-<p>CAP is a local reader for work spread across AI assistants. The goal is to help you find the original passages, compare answers and choose what to pass on to the next contributor.</p>
+<p>CAP aims to keep track of a task across AI assistants. Follow a proposal back to its source, keep conflicting views visible and decide what to share with the next person or agent.</p>
 <p><strong>Version 0.3.4 is in development.</strong> Search 12 fictional conversations across 9 topics. Try “sunshine”, open “A corner for pollinators” and use the two-tone button in the top right to switch modes. No personal accounts are connected.</p>
 <p>Search for <strong>marea</strong>. Read the Spanish passage and the French translation below it. Select <strong>FR</strong> in the top left or press <strong>L</strong> outside the search field. The controls switch languages. Both messages stay as written.</p>
-<p><a href="https://github.com/MichaelPierrot/CAP/blob/main/README.en.md#tools-we-use">Explore the project and tools</a></p>
+<p><a href="https://github.com/MichaelPierrot/CAP/blob/main/ECOSYSTEM.en.md">Tools and agents</a> · <a href="https://github.com/MichaelPierrot/CAP/blob/main/ROADMAP.en.md">Roadmap</a></p>
 <a href="https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/Try-CAP.html">Download the offline demo reader</a>
 <p><a href="https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/CAP-Demo-0.3.4-macOS-arm64.zip">Download CAP Demo for Mac</a> · Apple Silicon, macOS 15+. Ad hoc signature, no Apple notarization. If macOS blocks it, keep your protections enabled and use the web demo.</p></div></section>
 <section id="essais" class="texte"><h2>One mission, several AI assistants</h2>
@@ -36,6 +36,10 @@
 <li><a href="mobile.html">Try the mobile layout</a><br>Open “Coastal atlas” and record a decision. Start over to clear your choices.</li>
 </ol>
 <p class="notice">Three experiments with fictional data. The first two show precomputed results. No messages are sent, no AI service is contacted and no real decisions are made.</p></div></section>
+<section class="texte" id="recovery"><h2>Was the task completed?</h2>
+<div><p>A program stops before saving the reply. Should it send the order again? In a supervised trial between a Mac and the cloud, two tasks were confirmed and two were blocked. No order was sent twice.</p>
+<p>The public experiment reproduces four interruptions locally with fictional data. It runs separately from the reader and requires Node.js.</p>
+<p><a href="https://github.com/MichaelPierrot/CAP/blob/main/experiments/recovery/README.en.md">Run the 61 checks offline</a></p></div></section>
 <section id="modes" class="texte"><h2>Light and dark modes</h2>
 <div><p class="notice">18 seconds · Silent with captions</p>
 <video controls playsinline preload="none" poster="CAP-light-dark.jpg" aria-label="Switch between light and dark modes in CAP" src="CAP-light-dark.mp4"><a href="CAP-light-dark.mp4">Watch the film</a></video>

@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; media-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="alternate" hreflang="en" href="en/index.html">
 <title>CAP · L’avenir a une mémoire.</title>
-<meta name="description" content="Retrouver une conversation, comparer les contributions de plusieurs IA et reprendre une mission. Quatre essais fictifs en accès libre.">
+<meta name="description" content="Suivre une mission entre plusieurs IA, comparer les sources et décider quoi transmettre. Essayez CAP 0.3.4 et découvrez une expérience de reprise hors ligne.">
 <link rel="icon" href="CAP-Seuil.svg">
 <link rel="stylesheet" href="cap.css?v=2">
 </head>
@@ -24,10 +24,10 @@
 </section>
 <section id="projet" class="texte"><h2>Pourquoi CAP ?</h2>
 <div><p>Une idée dans ChatGPT, une vérification dans Claude, une décision dans Slack. Quelques semaines plus tard, comment retrouver la bonne version et savoir ce qu’il reste à faire ?</p>
-<p>CAP développe un lecteur local pour réunir le travail réalisé avec plusieurs agents. L’objectif est de retrouver les passages d’origine, de comparer les réponses et de choisir ce que l’on transmet au prochain intervenant.</p>
+<p>CAP vise à garder la mémoire d’une mission menée avec plusieurs IA. Retrouvez la source d’une proposition, conservez les avis contradictoires et décidez quoi transmettre à la personne ou à l’agent qui prend la suite.</p>
 <p><strong>Version 0.3.4 en développement.</strong> Le lecteur permet ici de chercher parmi 12 échanges fictifs dans 9 domaines. Le bouton bicolore en haut à droite permet de changer de mode. Aucun compte personnel à relier.</p>
 <p>Recherchez <strong>marea</strong>. Lisez le texte espagnol puis sa traduction française. Essayez <strong>EN</strong> en haut à gauche ou la touche <strong>L</strong> hors du champ de recherche. Les commandes changent de langue. Le texte et la réponse restent intacts.</p>
-<p><a href="https://github.com/MichaelPierrot/CAP#dans-quel-cadre-cap-est-testé">Découvrir les outils et le projet</a></p>
+<p><a href="https://github.com/MichaelPierrot/CAP/blob/main/ECOSYSTEM.md">Outils et agents</a> · <a href="https://github.com/MichaelPierrot/CAP/blob/main/ROADMAP.md">Feuille de route</a></p>
 <a href="https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/Essayer-CAP.html">Télécharger le lecteur de démonstration hors ligne</a>
 <p><a href="https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/CAP-Demo-0.3.4-macOS-arm64.zip">Télécharger CAP Demo pour Mac</a> · Apple Silicon, macOS 15 ou ultérieur. Signature locale sans notarisation Apple. Si macOS bloque l’ouverture, conservez vos protections et utilisez la démo web.</p></div></section>
 <section id="essais" class="texte"><h2>Une mission, plusieurs IA</h2>
@@ -38,12 +38,16 @@
 <li><a href="mobile.html">Essayer le format mobile</a><br>Ouvrir « Atlas des littoraux » et donner un avis. Recommencer pour effacer les choix de l’essai.</li>
 </ol>
 <p class="notice">Trois aperçus expérimentaux sur données fictives. Les deux premiers illustrent des résultats calculés à l’avance. Aucun message envoyé, aucune IA contactée, aucune décision réelle.</p></div></section>
+<section class="texte" id="recovery"><h2>La mission a-t-elle abouti ?</h2>
+<div><p>Un programme s’arrête avant d’enregistrer la réponse. Faut-il renvoyer l’ordre ? Lors d’un essai supervisé entre un Mac et le Cloud, deux missions ont été confirmées et deux bloquées. Aucun ordre n’a été envoyé deux fois.</p>
+<p>L’expérience publique reproduit quatre interruptions en local sur données fictives. Elle fonctionne séparément du lecteur et nécessite Node.js.</p>
+<p><a href="https://github.com/MichaelPierrot/CAP/blob/main/experiments/recovery/README.md">Rejouer les 61 contrôles hors ligne</a></p></div></section>
 <section id="modes" class="texte"><h2>Mode clair, mode sombre</h2>
 <div><p class="notice">18 secondes · Sans son, avec sous-titres</p>
 <video controls playsinline preload="none" poster="CAP-clair-sombre.jpg" aria-label="Passer du mode clair au mode sombre dans CAP" src="CAP-clair-sombre.mp4"><a href="CAP-clair-sombre.mp4">Ouvrir la vidéo</a></video>
 <details><summary>Lire le déroulé du film</summary><p>Dans « Un coin pour les pollinisateurs », le mot « soleil » est souligné. Un clic sur le bouton bicolore en haut à droite affiche le texte en blanc sur fond noir. Un second clic rétablit le fond blanc. Le passage reste à la même place. Le changement est toujours manuel.</p></details></div></section>
 <section id="film" class="texte"><h2>Un passage retrouvé</h2>
-<div><p class="notice">Le lecteur en 37 secondes · Démonstration originale 0.3.1</p><video controls playsinline preload="none" poster="apercu.jpg?v=2" aria-label="Recherche dans CAP, démonstration muette sous-titrée" src="CAP.mp4?v=2"><a href="CAP.mp4?v=2">Ouvrir la vidéo</a></video>
+<div><p class="notice">Le lecteur en 37 secondes · Édition française 0.3.4</p><video controls playsinline preload="none" poster="apercu.jpg" aria-label="Recherche dans CAP, démonstration muette sous-titrée" src="CAP.mp4"><a href="CAP.mp4">Ouvrir la vidéo</a></video>
 <details><summary>Lire le déroulé de la vidéo</summary><p>Dans les échanges fictifs, la recherche du mot « soleil » fait apparaître deux conversations. L’ouverture du fil sur les pollinisateurs replace le mot dans son contexte. La réponse propose de planter près du muret où le soleil arrive dès le matin.</p></details></div></section>
 <section class="texte"><h2>Après l’essai</h2>
 <div><p>Un passage introuvable, un bouton peu clair ou une recherche réussie ? Chaque observation aide à choisir la prochaine amélioration.</p>
