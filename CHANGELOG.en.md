@@ -2,6 +2,14 @@
 
 [Français](CHANGELOG.md)
 
+## 2026-12-31 · CAP-151 · Recovery after a supervisor stop
+
+[cap-151-local](https://github.com/MichaelPierrot/CAP/tree/cap-151-local) · Based on 11f3360. MichaelPierrot with Codex assistance. [Contributions](ECOSYSTEM.en.md). Development status as of 30 December 2026.
+
+- Added the local CAP-151 subset, its six source files and a runner for 44 checks and two comparison cases. CAP-150 remains independently reproducible.
+- Added four task records in English and French generated with the CAP-151 display component. The report distinguishes the observed result from current permission to act.
+- Updated the guides, website, feedback forms and roadmap. The permission regrant limitation remains open. Work on CAP-152 was interrupted. Reader 0.3.4, the Mac package, data formats and licence are unchanged.
+
 ## 2026-12-30 · CAP-150A · Task recovery experiment
 
 Based on 88366f1. Maintained by MichaelPierrot with Codex assistance.

@@ -11,3 +11,7 @@ Contributions to original CAP code are offered under the [CAP License 1.0](LICEN
 5. For a distributed variant, clearly identify it and publish the complete source, build scripts and matching change log under Section 5.
 
 You may propose a fix without assigning ownership of your contribution. Never assume another rights holder has agreed to a license change.
+
+## Changing the recovery examples
+
+[Guide to both scenarios](experiments/recovery/README.en.md). For display changes, check both languages with `node demo/reprise.mjs --check`. Preserve the original text. When reporting an issue, identify the milestone and fictional case. Exclude test databases, temporary keys and transcripts. Distinguish locally reproduced checks from observations in a supervised environment.

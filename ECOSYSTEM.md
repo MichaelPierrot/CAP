@@ -29,3 +29,16 @@ Les outils ci-dessous ont des rôles différents dans les essais et la fabricati
 Une décision est consignée dans Notion. La discussion passe par Slack. Une notice Zotero identifie une source. Le but est de remonter, avec autorisation, de la décision au passage d’origine, en distinguant la référence du document. Si deux assistants citent le même texte, on dispose toujours d’une seule source.
 
 Rust porte le cœur du logiciel. TypeScript et JavaScript servent aux interfaces et aux expériences. Python prépare les données fictives et exécute des contrôles. SQLite conserve l’état local. L’expérience publique de reprise utilise uniquement les modules intégrés à Node.js. Les modèles, versions et accès varient. La mention d’un produit n’implique aucun soutien de son éditeur.
+
+## Répartition du travail sur CAP-151
+
+Michaël a choisi une intervention ponctuelle sur deux questions distinctes. Les noms ci-dessous désignent des rôles dans le développement. Le lecteur ne se connecte pas à ces assistants.
+
+| Intervenant | Apport et limite |
+|---|---|
+| Michaël | Détermine le périmètre et décide des suites. |
+| Orion · Codex | Conçoit le banc, adapte les contributions, intègre les contrôles et documente les résultats. |
+| Mintaka | Précise les critères de reprise et confronte les résultats aux attentes. Une destination vide ne suffit pas à exclure un ordre en transit. La contre-lecture porte sur les constats fournis. |
+| Rigel · Antigravity | Propose de vérifier quelle décision a produit l’effet, même lorsqu’il n’y a qu’un seul résultat. Cette idée a conduit au cas [Menthe](MISSION.md). |
+| Saiph · Claude | Propose de distinguer le constat, l’action permise et le texte original. Orion adapte cette séparation dans le [composant bilingue](experiments/recovery/src/affichage151.mjs). |
+| Grok Build dans T3 Code | Relecture statique ciblée d’extraits. Sa portée se limite au code présenté. |

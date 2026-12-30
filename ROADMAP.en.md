@@ -20,13 +20,15 @@
 | CAP-148 | Two producers, Mac and cloud, with one destination on the Mac. Exchanges were relayed. |
 | CAP-149 | Private transport initiated on the Mac. Technical intervention was still needed before one submission. |
 | CAP-150 | Six supervised exchanges with no manual intervention in between. Four interruptions, two confirmed results and two blocked tasks. The supervisor stayed active. |
+| CAP-151 | Three supervisor stops. Two candidates competed each time and one took over. Ten exchanges after enrolment. Two confirmed results. An old order could still take effect when the same permission returned within a generation. |
+| CAP-152 · interrupted on 30 December 2026 | The validity of an order after permission is revoked and regranted remains an open question. No final result or release. |
 
-Only the local recovery scenario is included here with its 61 checks. Other trial results are development observations. A shared account does not establish two independent human identities.
+The [two local experiments](experiments/recovery/README.en.md) offer 61 checks for CAP-150, then 44 checks and two comparison cases for CAP-151. The [supervised trials](MISSION.en.md) have a different scope. A shared account does not establish two independent human identities.
 
 ## Next steps
 
 **In development.** Link contributions to authorised sources and show differing views and revisions in the reader.
 
-**Planned.** Test supervisor failure, preserve uncertain tasks and prevent competing restarts. Then explore a task dashboard, private viewing in Safari and side-by-side document comparison.
+**Open question.** A supervisor handover and the withdrawal of permission can happen independently. Uncertain tasks must stay on hold. A task dashboard, private viewing in Safari and side-by-side document comparison remain under consideration.
 
 **Under consideration.** Native iOS app, local classification assistance and recovery across devices with independent permissions. The mobile preview uses sample data. Autonomous operation with the Mac off remains unproven.

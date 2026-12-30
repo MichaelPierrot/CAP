@@ -10,7 +10,13 @@
 
 **CAP · 0.3.4 · Demo under development**
 
+**What can the next assistant pick up?** A result arrives just before the program tracking the task stops. Another assistant finds the result. May it send the request again? CAP aims to keep the source, the human decision and evidence of what already happened together. Permission to act is a separate question.
+
+[Read the four task records](https://michaelpierrot.github.io/CAP/en/reprise.html) · [Inspect the supervisor](experiments/recovery/src/superviseur151.mjs) · [Understand the observed limitation](ARCHITECTURE.en.md#cap-151)
+
 [Roadmap](ROADMAP.en.md) · [Architecture](ARCHITECTURE.en.md) · [Tools and agents](ECOSYSTEM.en.md) · [Run the recovery experiment](experiments/recovery/README.en.md)
+
+[Experiment snapshot · cap-151-local](https://github.com/MichaelPierrot/CAP/tree/cap-151-local) · [Change log](CHANGELOG.en.md) · [Instructions](experiments/recovery/README.en.md)
 
 [Download CAP Demo for Mac](https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/CAP-Demo-0.3.4-macOS-arm64.zip) · Apple Silicon · macOS 15+ · [Build guide and change log](mac/DEMO.md)
 
@@ -26,7 +32,7 @@ Use **FR** or **EN** in the top left to switch the interface language. The **L**
 
 Search for **marea** in the demo. In the same conversation, a Spanish passage and an English passage are each followed by a French reply. The translations are part of the conversation. CAP preserves the order and never sends the text to a translation service.
 
-## Four demos without an account
+## Five ways to explore CAP without an account
 
 | Open in your browser | What to try |
 |---|---|
@@ -34,6 +40,7 @@ Search for **marea** in the demo. In the same conversation, a Spanish passage an
 | [Compare contributions](https://michaelpierrot.github.io/CAP/en/intervenants.html) | Find the same reply in Grok Bot and Slack. Check why it counts once and see what remains when one source is withdrawn. |
 | [Hand off to another AI](https://michaelpierrot.github.io/CAP/en/poursuivre.html) | Compare a handoff with its simulated receipt. Three items are missing initially. The receipt mentions only two. |
 | [Try the mobile layout](https://michaelpierrot.github.io/CAP/en/mobile.html) | Open “Coastal atlas”, record a decision and start over. Reloading clears your choice. |
+| [Recover after an interruption](https://michaelpierrot.github.io/CAP/en/reprise.html) | Compare Jasmine, Kiwi, Lilac and Mint. Two outcomes are confirmed. Two requests stay blocked for different reasons. |
 
 All data is fictional. Two multi-agent previews display results precomputed by the Rust examples. No AI service is contacted. You need no personal export, account or subscription. The [license](LICENSE.en.md) requires brief feedback after your first actual trial.
 
@@ -43,12 +50,13 @@ All data is fictional. Two multi-agent previews display results precomputed by t
 |---|---|
 | Available · 0.3.4 | Explore 12 fictional conversations, switch language and colour mode. The web and Mac demos use sample data. |
 | Experimental · public code | [Replay four interruptions](experiments/recovery/README.en.md) using two local processes. Run 61 checks offline. |
-| Verified in a supervised trial | A Mac and a cloud environment exchanged three orders and three queries. Two tasks were confirmed, two were blocked. No order was resent. |
+| Experimental · CAP-151 | [Stop the supervisor and observe the handover](experiments/recovery/README.en.md#cap-151). 44 checks and two comparison cases on one computer. |
+| Observed on Mac and in the cloud | CAP-150 involved six exchanges. CAP-151 involved ten after enrolment and three supervisor interruptions. Four tasks led to three submissions, two confirmed effects and two blocked tasks. |
 | In development | Connect the contribution history, evidence and current permissions to the reader. |
-| Planned | Recover after the supervisor itself stops. |
+| Paused · CAP-152 | An old order can still take effect if the same permission is granted again. Work on permission lifetime was interrupted. No fix has been validated. |
 | Under consideration | A native iOS app. The mobile preview uses sample data. |
 
-The supervised trial used fictional data and a shared account. The Mac stayed on. The reader does not send tasks to external agents.
+The supervised trials used a shared account and fictional data. The Mac stayed on. The reader sends no tasks to external agents. The [development report](MISSION.en.md) explains the results, each contributor’s role and the limits of the demo.
 
 **In the 0.3.4 source**, the local reader can display conversations and their attachments. The Mac build has a manual light or dark setting, mission records with history, resume points, pending decisions and tracking backups that restore to a fresh folder. The public ZIP contains CAP Demo with a subset of the full reader’s features.
 
@@ -115,6 +123,8 @@ On a development Mac, `node bureau/assembler.mjs` builds the standalone reader i
 The [Dock guide](mac/DOCK.en.md) describes a historical 0.3.1 build. The general package is build 24. Dedicated tracking, copy and restore folders start with Cap-Demo-. Keep work data out of these tests. See also [another Mac](AUTRE-MAC.en.md) and [recovery](SECOURS.en.md).
 
 ### Reproduce the demos
+
+- [Task records](demo/reprise.mjs) use the bilingual CAP-151 display component. Build both pages with `node demo/reprise.mjs` and compare them to the tracked files with `node demo/reprise.mjs --check`.
 
 Run `npm test` then `node tests/site.mjs` at the repository root. Checks rebuild the demos under `target`, compare bytes and verify links, font licenses and loading restrictions. Both multi-agent examples need Rust dependencies available offline.
 

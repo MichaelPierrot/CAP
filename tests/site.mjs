@@ -119,3 +119,44 @@ for(const suffixe of ['.md','.en.md']){
     exiger.ok(texte('experiments/recovery/README'+suffixe).includes('node experiments/recovery/check.mjs'))
 }
 console.log('OK · FR / EN · 0.3.4 · documents et accès au banc de reprise')
+
+// Both editions are static views of the same four fictional records.
+execFileSync(process.execPath,['demo/reprise.mjs','--check'])
+for(const en of [false,true]){
+    const langue=en?'en':'fr'
+    const suffixe=en?'.en.md':'.md'
+    const racine=en?'docs/en':'docs'
+    const page=texte(racine+'/reprise.html')
+    const accueil=texte(racine+'/index.html')
+    exiger.match(accueil,/href="reprise\.html"/)
+    exiger.ok(page.includes('<html lang="'+langue+'">'))
+    exiger.ok(page.includes('href="'+(en?'../':'en/')+'reprise.html"'))
+    exiger.ok(page.includes("default-src 'none'")&&page.includes("connect-src 'none'"))
+    exiger.ok(page.includes('content="no-referrer"')&&page.includes("form-action 'none'"))
+    exiger.doesNotMatch(page,/<(?:script|iframe|form)\b|(?:href|src)="javascript:/i)
+    exiger.deepEqual([...page.matchAll(/<details id="case-(.)"/g)].map(m=>m[1]),['J','K','L','M'])
+    exiger.deepEqual([...page.matchAll(/<code lang="fr">([^<]+)<\/code>/g)].map(m=>m[1]),
+        ['jasmin','kiwi','lilas','menthe'])
+    const actions=[...page.matchAll(/<li>Action\s*:\s*([^<]+)<\/li>/g)].map(m=>m[1])
+    exiger.deepEqual(actions,en?['View','Block','View','Block']:['Consulter','Bloquer','Consulter','Bloquer'])
+    for(const nom of ['README','MISSION','ROADMAP','ARCHITECTURE','ECOSYSTEM','CHANGELOG','SECURITY','experiments/recovery/README']){
+        const fichier=nom+suffixe
+        exiger.ok(existe(fichier)&&texte(fichier).includes(']('),fichier)
+    }
+    for(const doc of [accueil,page,texte('MISSION'+suffixe),texte('README'+suffixe),texte('ROADMAP'+suffixe)]){
+        for(const ref of ['CAP-151','CAP-152','0.3.4']) exiger.ok(doc.includes(ref),ref)
+    }
+    for(const [,url] of page.matchAll(/(?:href|src)="([^"]+)"/g)){
+        if(url==='https://github.com/MichaelPierrot/CAP/tree/cap-151-local')continue
+        if(url.startsWith('https://')){
+            const prefixe='https://github.com/MichaelPierrot/CAP/blob/main/'
+            exiger.ok(url.startsWith(prefixe)&&existe(url.slice(prefixe.length).split('#')[0]),url)
+        }else{
+            const [file,id]=url.split('#')
+            const cible=resolve(racine,file.split('?')[0])
+            exiger.ok(cible.startsWith(resolve('docs')+sep)&&existe(cible),url)
+            if(id)exiger.ok(texte(cible).includes('id="'+id+'"'))
+        }
+    }
+}
+console.log('OK · CAP-151 · 4 fiches FR / EN · originaux, actions, liens et périmètre')

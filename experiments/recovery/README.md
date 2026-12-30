@@ -4,7 +4,7 @@
 
 Une réponse se perd après la validation d’un résultat. En renvoyant l’ordre, on risque de faire deux fois le travail. Ce banc permet de voir ce qui change selon le moment où le programme s’arrête.
 
-### Rejouer en local
+## CAP-150 · Interruption du pilote
 
 À la racine du dépôt, avec Node.js et son module intégré `node:sqlite` (vérifié avec Node.js 26.15.0 sur macOS), lancer une seule commande. Aucun paquet à télécharger, aucun compte ni réseau requis.
 
@@ -30,3 +30,21 @@ Le premier message indique le dossier temporaire neuf qui conserve les bases SQL
 Les [tests de refus](temoins/preuves150.mjs) incluent des réponses périmées, un retrait de droit et la restauration d’une copie ancienne. Les [constats](temoins/constats150.mjs) vérifient indépendamment les états et les preuves. L’exercice suppose une destination unique, une supervision active, des horloges fiables et un repère hors de la copie restaurée. Il ne couvre ni une panne électrique ni le recul simultané des deux registres. Le lecteur 0.3.4 fonctionne séparément.
 
 Code expérimental original de CAP, [licence CAP 1.0](../../LICENSE.md). Aucun code tiers de messagerie ni accès à un service distant dans cet exemple.
+
+## CAP-151
+
+**Que se passe-t-il si le superviseur s’arrête lui aussi ?** Depuis la racine du dépôt, sur macOS ou Linux avec Python 3, ses assertions actives, et Node.js avec `node:sqlite` dans le PATH, lancer ce deuxième exemple.
+
+```sh
+python3 -B experiments/recovery/check151.py
+```
+
+Le [lanceur](check151.py) isole deux postes fictifs sur le même ordinateur. Il crée ses propres bases SQLite et clés jetables dans un dossier temporaire supprimé à la fin. Il interrompt uniquement ses propres processus enfants. Aucun compte, réseau, export ou paquet supplémentaire. Le parcours provoque trois arrêts et trois courses entre deux candidats. Les résultats attendus sont `TOTAL SUPERVISION 44`, puis `TOTAL CONTRE-ÉPREUVE 2`. Jasmin et Lilas sont confirmées. Kiwi et Menthe restent bloquées.
+
+| Pièce | Rôle |
+|---|---|
+| [Superviseur](src/superviseur151.mjs) et [destination](src/destination151.mjs) | Enregistrer la relève, relire les preuves et rattacher chaque effet à son ordre. Les deux utilisent le [registre commun](src/registre150.mjs). |
+| [Parcours](temoins/parcours151.py) et [constats](temoins/constats151.mjs) | Comparer les journaux, les titulaires et les effets. Les 44 contrôles comprennent 22 vérifications de l’[affichage bilingue](src/affichage151.mjs). |
+| [Contre-épreuves](temoins/contre151.py) | Comparer la version intacte et une variante volontairement fautive créée à part dans le répertoire temporaire. |
+
+**Limite.** La comparaison ne couvre pas à elle seule une réattribution à l’identique sans changement de génération. Le [compte rendu](../../MISSION.md) décrit cette observation distincte, les essais supervisés et le point d’arrêt de CAP-152. Ce banc demeure expérimental et séparé du lecteur 0.3.4.

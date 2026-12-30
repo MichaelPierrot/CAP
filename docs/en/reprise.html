@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>After the interruption · CAP</title>
+<link rel="alternate" hreflang="fr" href="../reprise.html">
+<link rel="icon" href="../CAP-Seuil.svg">
+<link rel="stylesheet" href="../cap.css?v=2">
+<link rel="stylesheet" href="../reprise.css">
+</head>
+<body>
+<header class="top">
+<a href="index.html#recovery">Home</a>
+<a class="lockup" aria-label="CAP" href="index.html"><img class="emblem" src="../CAP-Seuil.svg" alt="" width="1000" height="1000"><img class="brand" src="../CAP-Palier.svg" alt="CAP" width="2188" height="1000"></a>
+<a href="../reprise.html" lang="fr">Français</a>
+</header>
+<main>
+<section class="lead">
+<p class="label">CAP-151　/　Fictional data experiment</p>
+<h1>After the interruption</h1>
+<p>The program tracking four tasks stops three times. Two candidates step forward each time. One takes over. How can we tell what has already happened?</p>
+</section>
+<section class="records" aria-label="Task records">
+<p class="label">Two confirmed results · Two blocked requests</p>
+<details id="case-J">
+<summary><span class="code">J</span><span>Jasmine</span><span class="finding">Result received</span></summary>
+<div class="evidence"><p>The reply identifies the right order and result. The next participant may inspect the evidence. No further action is requested.</p>
+<ul><li>Finding: Confirmed</li><li>Action: View</li><li>Original · <code lang="fr">jasmin</code></li></ul></div>
+</details>
+<details id="case-K">
+<summary><span class="code">K</span><span>Kiwi</span><span class="finding">Delivery uncertain</span></summary>
+<div class="evidence"><p>The log shows a reservation. Only the test knows the process stopped before delivery. The next supervisor cannot assume that sending is safe.</p>
+<ul><li>Finding: Uncertain</li><li>Action: Block</li><li>Original · <code lang="fr">kiwi</code></li></ul></div>
+</details>
+<details id="case-L" open>
+<summary><span class="code">L</span><span>Lilac</span><span class="finding">Evidence recovered</span></summary>
+<div class="evidence"><p>The destination recorded the result before the interruption. The next query recovers the evidence. Resending could duplicate the work.</p>
+<ul><li>Finding: Confirmed</li><li>Action: View</li><li>Original · <code lang="fr">lilas</code></li></ul></div>
+</details>
+<details id="case-M">
+<summary><span class="code">M</span><span>Mint</span><span class="finding">Order became obsolete</span></summary>
+<div class="evidence"><p>The destination recognised the new supervisor before handling the old order. It rejected it. The rejection is confirmed. The task remains blocked.</p>
+<ul><li>Finding: Confirmed</li><li>Action: Block</li><li>Original · <code lang="fr">menthe</code></li></ul></div>
+</details>
+<p class="notice">Open the records to compare evidence with the permitted action. Original words stay in French. These records illustrate the experiment. No orders are sent.</p>
+</section>
+<section class="limit">
+<h2>Why Mint remains an open question</h2>
+<p>In a separate trial, a permission was withdrawn and then granted again without changing supervisors. The old order took effect. Counting results alone cannot tell us which decision authorised them.</p>
+<p>CAP-152 was interrupted on 30 December 2026. No fix has been validated. The demo reader remains at version 0.3.4.</p>
+</section>
+</main>
+<footer><a href="https://github.com/MichaelPierrot/CAP/tree/cap-151-local">CAP-151</a><a href="https://github.com/MichaelPierrot/CAP/blob/main/CHANGELOG.en.md">Change log</a><a href="https://github.com/MichaelPierrot/CAP/blob/main/MISSION.en.md">Read the report</a><a href="https://github.com/MichaelPierrot/CAP/blob/main/experiments/recovery/README.en.md#cap-151">Source and checks</a><a href="retour.html">Give feedback</a><a href="https://github.com/MichaelPierrot/CAP/blob/main/LICENSE.en.md">Licence CAP 1.0</a></footer>
+</body>
+</html>

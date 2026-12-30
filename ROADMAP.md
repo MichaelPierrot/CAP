@@ -20,13 +20,15 @@
 | CAP-148 | Deux producteurs, Mac et Cloud, avec une seule destination sur le Mac. Les échanges ont été relayés. |
 | CAP-149 | Transport privé initié par le Mac. Une intervention technique avant un envoi est restée nécessaire. |
 | CAP-150 | Six échanges supervisés sans intervention intermédiaire. Quatre interruptions, deux résultats confirmés et deux blocages. Le superviseur est resté actif. |
+| CAP-151 | Trois arrêts du superviseur, deux candidats à chaque relève, un seul retenu à chaque fois. Dix échanges après inscription. Deux résultats confirmés. Un ancien ordre reste possible quand le même droit est réattribué sans changement de génération. |
+| CAP-152 · interrompu le 30 décembre 2026 | Question ouverte sur la validité d’un ordre après retrait puis retour d’un droit. Aucun résultat final ni version livrée. |
 
-Seul le scénario local de reprise est fourni ici avec ses 61 contrôles. Les résultats des autres essais sont des observations de développement. Le compte commun ne prouve pas l’identité de deux personnes indépendantes.
+Les [deux expériences locales](experiments/recovery/README.md) proposent 61 contrôles pour CAP-150, puis 44 contrôles et deux contre-épreuves pour CAP-151. Les [résultats supervisés](MISSION.md) ont une portée différente. Le compte commun ne prouve pas l’identité de deux personnes indépendantes.
 
 ## Suite
 
 **En développement.** Relier les contributions à leurs sources autorisées et présenter les versions et désaccords dans le lecteur.
 
-**Prévu.** Tester la perte du superviseur, préserver les missions incertaines et empêcher une reprise concurrente. Explorer ensuite un tableau des missions, la consultation privée dans Safari et la comparaison de documents côte à côte.
+**À résoudre.** Distinguer une relève de superviseur du retrait d’une autorisation. Garder les demandes incertaines en attente. Le tableau des missions, la consultation privée dans Safari et la comparaison de documents côte à côte restent à explorer.
 
 **À étudier.** Application iOS native, assistance locale au classement et reprise entre appareils avec des droits indépendants. L’aperçu mobile utilise des exemples. Le fonctionnement autonome Mac éteint reste à démontrer.

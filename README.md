@@ -9,7 +9,13 @@
 
 **CAP · 0.3.4 · Version de démonstration en cours de développement**
 
+**Que peut reprendre le prochain assistant ?** Un résultat est arrivé, puis le programme chargé de suivre la mission s’est arrêté. Un autre assistant retrouve le résultat. Peut-il renvoyer la demande ? CAP vise à conserver la source, la décision humaine et la preuve de ce qui a déjà eu lieu. Le droit d’agir se vérifie séparément.
+
+[Lire les quatre fiches de mission](https://michaelpierrot.github.io/CAP/reprise.html) · [Voir le code du superviseur](experiments/recovery/src/superviseur151.mjs) · [Comprendre la limite observée](ARCHITECTURE.md#cap-151)
+
 [Feuille de route](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Outils et agents](ECOSYSTEM.md) · [Rejouer une interruption](experiments/recovery/README.md)
+
+[Édition des essais · cap-151-local](https://github.com/MichaelPierrot/CAP/tree/cap-151-local) · [Journal](CHANGELOG.md) · [Instructions](experiments/recovery/README.md)
 
 [Télécharger CAP Demo pour Mac](https://github.com/MichaelPierrot/CAP/raw/refs/heads/main/demo/CAP-Demo-0.3.4-macOS-arm64.zip) · Apple Silicon · macOS 15 ou ultérieur · [Construction et historique](mac/DEMO.md)
 
@@ -25,7 +31,7 @@ Dans le lecteur, **EN** ou **FR** en haut à gauche change la langue de l’inte
 
 Cherche **marea** dans la démonstration. Dans le même échange, deux passages en espagnol et en anglais sont chacun suivis de la réponse en français. Ces traductions font déjà partie de la conversation. CAP les restitue dans l’ordre et ne transmet aucun texte à un traducteur.
 
-## Quatre essais sans compte
+## Cinq parcours sans compte
 
 | Ouvrir dans le navigateur | À essayer |
 |---|---|
@@ -33,8 +39,9 @@ Cherche **marea** dans la démonstration. Dans le même échange, deux passages 
 | [Comparer les contributions](https://michaelpierrot.github.io/CAP/intervenants.html) | Retrouver la même réponse dans Grok Bot et Slack. Examiner ce qui permet de la compter une seule fois, puis ce qui reste après le retrait d’une source. |
 | [Poursuivre avec une autre IA](https://michaelpierrot.github.io/CAP/poursuivre.html) | Suivre une fiche jusqu’au reçu simulé. Trois éléments manquent au départ. Le reçu n’en mentionne que deux. |
 | [Essayer le format mobile](https://michaelpierrot.github.io/CAP/mobile.html) | Ouvrir « Atlas des littoraux », donner un avis, puis recommencer. La décision disparaît au rechargement. |
+| [Reprendre après une coupure](https://michaelpierrot.github.io/CAP/reprise.html) | Comparer Jasmin, Kiwi, Lilas et Menthe. Deux résultats sont confirmés. Deux demandes restent bloquées pour des raisons différentes. |
 
-Ces parcours utilisent des données fictives. Les deux vues multi-agents illustrent des résultats calculés à l’avance par les exemples Rust. Aucune IA n’est appelée en ligne. Aucun compte, export personnel ou abonnement aux outils cités n’est nécessaire. Un bref retour est obligatoire après le premier essai effectif, conformément à la [licence](LICENSE.md).
+Ces parcours utilisent des données fictives. Les vues de comparaison et de passation illustrent des résultats calculés à l’avance par les exemples Rust. Aucune IA n’est appelée en ligne. Aucun compte, export personnel ou abonnement aux outils cités n’est nécessaire. Un bref retour est obligatoire après le premier essai effectif, conformément à la [licence](LICENSE.md).
 
 ## Ce qui fonctionne et ce qui reste à faire
 
@@ -42,12 +49,13 @@ Ces parcours utilisent des données fictives. Les deux vues multi-agents illustr
 |---|---|
 | Disponible · 0.3.4 | Explorer 12 échanges fictifs, changer de langue et de mode d’affichage dans les démos web et Mac. |
 | Expérimental · sources publiques | [Rejouer quatre interruptions](experiments/recovery/README.md) entre deux postes locaux. Exécuter 61 contrôles hors ligne. |
-| Vérifié en essai supervisé | Un Mac et un environnement Cloud ont échangé trois ordres et trois consultations. Deux missions confirmées, deux bloquées. Aucun ordre renvoyé. |
+| Expérimental · CAP-151 | [Arrêter le superviseur et observer la relève](experiments/recovery/README.md#cap-151). 44 contrôles et deux contre-épreuves sur un seul ordinateur. |
+| Observé sur Mac et dans le Cloud | CAP-150 a compté six échanges. CAP-151 en a compté dix après inscription, avec trois interruptions du superviseur. Trois demandes déposées, deux effets confirmés et deux dossiers bloqués sur quatre. |
 | En développement | Relier au lecteur l’historique des contributions, les preuves et les droits en vigueur. |
-| Prévu | Reprendre une mission après l’arrêt du superviseur lui-même. |
+| Suspendu · CAP-152 | Un ancien ordre peut encore aboutir si le même droit est réattribué. Le travail sur la durée de validité de ce droit a été interrompu. Aucune correction validée. |
 | À étudier | Une application iOS native. L’aperçu mobile utilise des données fictives. |
 
-L’essai supervisé a utilisé un compte commun et des données fictives. Le Mac est resté allumé. Le lecteur n’envoie aucune mission à des agents externes.
+Les essais supervisés ont utilisé un compte commun et des données fictives. Le Mac est resté allumé. Le lecteur ne confie aucune mission à un agent externe. La [fiche de développement](MISSION.md) distingue les résultats du banc, le rôle de chaque intervenant et les limites de la démonstration.
 
 **Dans les sources 0.3.4**, le lecteur local permet de consulter des échanges et leurs pièces. Le paquet Mac comprend le choix manuel clair ou sombre, des fiches de mission avec historique, un point de reprise, les questions « À décider » et la sauvegarde du suivi avec restauration dans un dossier neuf. Le ZIP public contient uniquement CAP Demo. Les fonctions du lecteur complet ne sont pas toutes incluses.
 
@@ -116,6 +124,8 @@ Sur un Mac de développement, `node bureau/assembler.mjs` produit le lecteur aut
 Le [guide du Dock](mac/DOCK.md) décrit une construction historique de la 0.3.1. Le paquet général est en construction 24. Le suivi, les copies et les restaurations utilisent des dossiers dédiés dont le nom commence par Cap-Demo-. Conserver les données de travail réelles hors de ces essais.
 
 ### Reproduire les démonstrations
+
+- Le générateur des [fiches de reprise](demo/reprise.mjs) utilise le composant bilingue du banc CAP-151. Générer les deux pages avec `node demo/reprise.mjs`, puis les comparer aux versions suivies avec `node demo/reprise.mjs --check`.
 
 Après `npm test`, exécuter `node tests/site.mjs` depuis la racine. Le contrôle reconstruit les pages dans un dossier temporaire sous `target`, compare leurs octets et vérifie les liens, les licences des polices et les restrictions de chargement. Les deux exemples multi-agents nécessitent également les dépendances Rust disponibles hors ligne.
 

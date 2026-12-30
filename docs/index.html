@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; media-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="alternate" hreflang="en" href="en/index.html">
 <title>CAP · L’avenir a une mémoire.</title>
-<meta name="description" content="Suivre une mission entre plusieurs IA, comparer les sources et décider quoi transmettre. Essayez CAP 0.3.4 et découvrez une expérience de reprise hors ligne.">
+<meta name="description" content="CAP garde le fil d’une mission entre plusieurs IA. Comparez les contributions, les décisions et les résultats après une interruption. Démo 0.3.4 et sources des essais CAP-150 et CAP-151.">
 <link rel="icon" href="CAP-Seuil.svg">
 <link rel="stylesheet" href="cap.css?v=2">
 </head>
@@ -18,13 +18,13 @@
 <span class="brand"><svg xmlns="http://www.w3.org/2000/svg" width="2188" height="1000" viewBox="0 0 2188 1000" preserveAspectRatio="xMidYMid meet" role="img" aria-label="CAP"><title>CAP · Palier</title><g fill="#000000" fill-rule="nonzero"><path d="M 682 114 L 682 364 L 657 364 C 634 240 544 151 416 151 C 249 151 184 293 184 507 C 184 737 262 856 419 856 C 526 856 616 791 666 668 L 692 679 C 645 828 544 900 393 900 C 278 900 186 853 122 775 L 192 721 L 102 747 C 61 683 38 601 38 510 C 38 270 196 109 397 109 C 469 109 519 130 563 166 L 603 166 L 603 140 L 643 140 L 643 114 Z"/><path d="M 744 890 L 1041 166 L 1081 166 L 1081 140 L 1121 140 L 1121 114 L 1175 114 L 1488 890 L 1330 890 L 1294 798 L 1395 721 L 1281 765 L 1239 658 L 890 658 L 796 890 Z M 908 613 L 1222 613 L 1067 214 Z"/><path d="M 1574 890 L 1574 802 L 1694 721 L 1574 763 L 1574 120 L 1849 120 C 2040 120 2144 184 2144 341 C 2144 485 2033 574 1837 574 L 1797 574 L 1797 600 L 1757 600 L 1757 626 L 1717 626 L 1717 890 Z M 1717 531 L 1821 531 C 1952 531 1999 469 1999 343 C 1999 225 1941 163 1824 163 L 1717 163 Z"/></g></svg></span><span class="statement" id="purpose">L’avenir a une <em>mémoire.</em></span>
 </a></h1>
 <div class="invitation">
-<nav aria-label="Sommaire"><a class="noir" href="essai.html">Essayer CAP</a><a href="#essais">Essais multi-agents</a><a href="#projet">Le projet</a><a href="#modes">Vidéos</a><a href="retour.html">Donner un avis</a><a href="en/index.html" hreflang="en" lang="en"><strong>English</strong></a></nav>
+<nav aria-label="Sommaire"><a class="noir" href="essai.html">Essayer CAP</a><a href="#essais">Essais multi-agents</a><a href="reprise.html">Après la coupure</a><a href="#projet">Le projet</a><a href="#modes">Vidéos</a><a href="retour.html">Donner un avis</a><a href="en/index.html" hreflang="en" lang="en"><strong>English</strong></a></nav>
 <p class="notice">Deux minutes · Gratuit · Sans compte ni installation<br><a href="https://github.com/MichaelPierrot/CAP/blob/main/LICENSE.md">Un bref retour est obligatoire après le premier essai.</a></p>
 </div>
 </section>
 <section id="projet" class="texte"><h2>Pourquoi CAP ?</h2>
 <div><p>Une idée dans ChatGPT, une vérification dans Claude, une décision dans Slack. Quelques semaines plus tard, comment retrouver la bonne version et savoir ce qu’il reste à faire ?</p>
-<p>CAP vise à garder la mémoire d’une mission menée avec plusieurs IA. Retrouvez la source d’une proposition, conservez les avis contradictoires et décidez quoi transmettre à la personne ou à l’agent qui prend la suite.</p>
+<p>CAP vise à réunir, pour chaque mission, les contributions originales, les corrections, les désaccords et la décision humaine. Au moment de passer la main, il faut aussi distinguer ce qui est arrivé, ce qui reste incertain et ce que le prochain intervenant a le droit de faire.</p>
 <p><strong>Version 0.3.4 en développement.</strong> Le lecteur permet ici de chercher parmi 12 échanges fictifs dans 9 domaines. Le bouton bicolore en haut à droite permet de changer de mode. Aucun compte personnel à relier.</p>
 <p>Recherchez <strong>marea</strong>. Lisez le texte espagnol puis sa traduction française. Essayez <strong>EN</strong> en haut à gauche ou la touche <strong>L</strong> hors du champ de recherche. Les commandes changent de langue. Le texte et la réponse restent intacts.</p>
 <p><a href="https://github.com/MichaelPierrot/CAP/blob/main/ECOSYSTEM.md">Outils et agents</a> · <a href="https://github.com/MichaelPierrot/CAP/blob/main/ROADMAP.md">Feuille de route</a></p>
@@ -38,10 +38,13 @@
 <li><a href="mobile.html">Essayer le format mobile</a><br>Ouvrir « Atlas des littoraux » et donner un avis. Recommencer pour effacer les choix de l’essai.</li>
 </ol>
 <p class="notice">Trois aperçus expérimentaux sur données fictives. Les deux premiers illustrent des résultats calculés à l’avance. Aucun message envoyé, aucune IA contactée, aucune décision réelle.</p></div></section>
-<section class="texte" id="recovery"><h2>La mission a-t-elle abouti ?</h2>
-<div><p>Un programme s’arrête avant d’enregistrer la réponse. Faut-il renvoyer l’ordre ? Lors d’un essai supervisé entre un Mac et le Cloud, deux missions ont été confirmées et deux bloquées. Aucun ordre n’a été envoyé deux fois.</p>
-<p>L’expérience publique reproduit quatre interruptions en local sur données fictives. Elle fonctionne séparément du lecteur et nécessite Node.js.</p>
-<p><a href="https://github.com/MichaelPierrot/CAP/blob/main/experiments/recovery/README.md">Rejouer les 61 contrôles hors ligne</a></p></div></section>
+<section class="texte" id="recovery"><h2>Après la coupure</h2>
+<div><p>Une demande reste sans réponse. A-t-elle été perdue ou le travail est-il déjà fait ? Dans l’essai CAP-151, deux missions aboutissent et deux restent bloquées. Un seul des deux candidats prend la suite après chaque arrêt du superviseur.</p>
+<p><strong><a href="reprise.html">Ouvrir les quatre fiches de mission</a></strong> · Comparez Jasmin, Kiwi, Lilas et Menthe. Chaque fiche distingue le constat, l’action permise et le texte d’origine.</p>
+<p>Deux expériences hors ligne sont disponibles avec leurs sources. CAP-150 reproduit quatre interruptions du pilote. CAP-151 étudie la relève du superviseur. Un ancien ordre peut encore aboutir si le même droit est réattribué. CAP-152 s’est interrompu avant validation d’une correction.</p>
+<p><a href="https://github.com/MichaelPierrot/CAP/blob/main/MISSION.md">Bilan de développement</a> · <a href="https://github.com/MichaelPierrot/CAP/blob/main/ARCHITECTURE.md">Architecture</a></p>
+<p><a href="https://github.com/MichaelPierrot/CAP/blob/main/experiments/recovery/README.md">CAP-150 · 61 contrôles</a> · <a href="https://github.com/MichaelPierrot/CAP/blob/main/experiments/recovery/README.md#cap-151">CAP-151 · 44 contrôles et deux contre-épreuves</a></p>
+<p class="notice">Les exemples fonctionnent sur des données fictives. Le lecteur ne contacte aucun agent. Les expériences s’exécutent à part, sur un seul ordinateur.</p></div></section>
 <section id="modes" class="texte"><h2>Mode clair, mode sombre</h2>
 <div><p class="notice">18 secondes · Sans son, avec sous-titres</p>
 <video controls playsinline preload="none" poster="CAP-clair-sombre.jpg" aria-label="Passer du mode clair au mode sombre dans CAP" src="CAP-clair-sombre.mp4"><a href="CAP-clair-sombre.mp4">Ouvrir la vidéo</a></video>
@@ -53,6 +56,6 @@
 <div><p>Un passage introuvable, un bouton peu clair ou une recherche réussie ? Chaque observation aide à choisir la prochaine amélioration.</p>
 <a href="retour.html">Donner un avis sans compte GitHub →</a></div></section>
 </main>
-<footer><img src="CAP-Seuil.svg" width="32" height="32" alt="CAP"><a href="https://github.com/MichaelPierrot/CAP">Code source</a><a href="https://github.com/MichaelPierrot/CAP/blob/main/CHANGELOG.md">Modifications</a><a href="https://github.com/MichaelPierrot/CAP/blob/main/THIRD_PARTY_NOTICES.md">Crédits</a>
+<footer><img src="CAP-Seuil.svg" width="32" height="32" alt="CAP"><a href="https://github.com/MichaelPierrot/CAP/tree/cap-151-local">Sources · CAP-151</a><a href="https://github.com/MichaelPierrot/CAP/blob/main/CHANGELOG.md">Modifications</a><a href="https://github.com/MichaelPierrot/CAP/blob/main/THIRD_PARTY_NOTICES.md">Crédits</a>
 <p>CAP ne transmet ni saisie ni mesure d’usage. Pour la sécurité de son hébergement, <a href="https://docs.github.com/fr/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages enregistre l’adresse IP</a>. Les services de retour s’ouvrent uniquement sur demande.</p></footer>
 </body></html>

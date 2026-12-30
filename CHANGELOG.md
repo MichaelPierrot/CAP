@@ -2,6 +2,14 @@
 
 [English](CHANGELOG.en.md)
 
+## 2026-12-31 · CAP-151 · Reprise après l’arrêt du superviseur
+
+[cap-151-local](https://github.com/MichaelPierrot/CAP/tree/cap-151-local) · Révision de départ 11f3360. MichaelPierrot, avec assistance de Codex. [Répartition des contributions](ECOSYSTEM.md). État des travaux arrêté au 30 décembre 2026.
+
+- Publication du sous-ensemble local de CAP-151, de ses six sources et d’un lanceur pour les 44 contrôles et les deux contre-épreuves. L’expérience CAP-150 reste reproductible séparément.
+- Ajout des quatre fiches de mission en français et en anglais, produites par le composant d’affichage de CAP-151. Le bilan décrit la différence entre le résultat constaté et le droit actuel d’agir.
+- Mise à jour des guides, du site, des modèles de retour et de la feuille de route. La limite observée lors de la réattribution d’un droit reste ouverte. CAP-152 a été interrompu. Aucune modification du lecteur 0.3.4, du paquet Mac, des formats de données ou de la licence.
+
 ## 2026-12-30 · CAP-150A · Expérience de reprise des missions
 
 Révision de départ 88366f1. MichaelPierrot, avec assistance de Codex.

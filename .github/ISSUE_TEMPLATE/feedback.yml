@@ -24,6 +24,9 @@ body:
         - Compare contributions
         - Hand off to another AI
         - Mobile layout
+        - Task records after an interruption
+        - CAP-150 · local driver recovery
+        - CAP-151 · local supervisor handover
         - Local reader
         - Build and tests
         - Other
